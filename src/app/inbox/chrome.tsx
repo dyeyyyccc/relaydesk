@@ -48,12 +48,11 @@ export function InboxShell({
   return (
     <div className="flex h-dvh overflow-hidden bg-paper text-ink">
       <aside
-        data-surface="dark"
-        className="flex w-[72px] shrink-0 flex-col items-center bg-deep py-4 text-paper"
+        className="flex w-[72px] shrink-0 flex-col items-center border-r border-line bg-panel py-4"
       >
         <Link
           href={business.helpHref}
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-paper text-sm font-semibold text-deep"
+          className="flex h-9 w-9 items-center justify-center rounded-lg bg-forest text-sm font-semibold text-paper"
           title={business.name}
         >
           {business.name.trim().charAt(0).toUpperCase()}
@@ -63,8 +62,8 @@ export function InboxShell({
             href="/inbox"
             className={
               adminPage
-                ? "flex w-14 flex-col items-center gap-1 rounded-[10px] py-2 text-[10.5px] text-on-deep-muted transition-colors hover:bg-line-on-deep hover:text-paper"
-                : "flex w-14 flex-col items-center gap-1 rounded-[10px] bg-line-on-deep py-2 text-[10.5px] text-paper"
+                ? "flex w-14 flex-col items-center gap-1 rounded-[10px] py-2 text-[10.5px] text-muted transition-colors hover:bg-card hover:text-ink"
+                : "flex w-14 flex-col items-center gap-1 rounded-[10px] bg-card py-2 text-[10.5px] text-ink shadow-[inset_0_0_0_1px_var(--line)]"
             }
             aria-current={adminPage ? undefined : "page"}
           >
@@ -84,8 +83,8 @@ export function InboxShell({
               href={href}
               className={
                 adminPage?.href === href
-                  ? "flex w-14 flex-col items-center gap-1 rounded-[10px] bg-line-on-deep py-2 text-[10.5px] text-paper"
-                  : "flex w-14 flex-col items-center gap-1 rounded-[10px] py-2 text-[10.5px] text-on-deep-muted transition-colors hover:bg-line-on-deep hover:text-paper"
+                  ? "flex w-14 flex-col items-center gap-1 rounded-[10px] bg-card py-2 text-[10.5px] text-ink shadow-[inset_0_0_0_1px_var(--line)]"
+                  : "flex w-14 flex-col items-center gap-1 rounded-[10px] py-2 text-[10.5px] text-muted transition-colors hover:bg-card hover:text-ink"
               }
               aria-current={adminPage?.href === href ? "page" : undefined}
             >
@@ -97,7 +96,7 @@ export function InboxShell({
           ))}
           <Link
             href={business.helpHref}
-            className="flex w-14 flex-col items-center gap-1 rounded-[10px] py-2 text-[10.5px] text-on-deep-muted transition-colors hover:bg-line-on-deep hover:text-paper"
+            className="flex w-14 flex-col items-center gap-1 rounded-[10px] py-2 text-[10.5px] text-muted transition-colors hover:bg-card hover:text-ink"
             aria-label="Help center"
           >
             <svg viewBox="0 0 20 20" fill="none" className="h-[18px] w-[18px]" aria-hidden>
@@ -116,7 +115,7 @@ export function InboxShell({
         <form action={logout}>
           <button
             type="submit"
-            className="flex w-14 flex-col items-center gap-1 rounded-[10px] py-2 text-[10.5px] text-on-deep-muted transition-colors hover:bg-line-on-deep hover:text-paper"
+            className="flex w-14 flex-col items-center gap-1 rounded-[10px] py-2 text-[10.5px] text-muted transition-colors hover:bg-card hover:text-ink"
           >
             <svg viewBox="0 0 20 20" fill="none" className="h-[18px] w-[18px]" aria-hidden>
               <path

@@ -11,7 +11,7 @@ export function StatusPill({ status }: { status: string }) {
   // Neutral on purpose: copper is kept for tickets that need a person.
   const tone = status === "closed" ? "bg-panel text-muted" : "bg-panel text-ink";
   return (
-    <span className={`rounded-full px-2 py-1 text-xs font-medium capitalize leading-none ${tone}`}>
+    <span className={`rounded-md px-2 py-1 text-xs font-medium capitalize leading-none ${tone}`}>
       {status}
     </span>
   );

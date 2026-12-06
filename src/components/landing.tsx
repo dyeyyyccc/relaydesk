@@ -126,7 +126,7 @@ export function HeroChat() {
       {/* On the customer's side: the widget on the business's website. */}
       <div
         aria-hidden
-        className="flex min-h-[26.5rem] w-full max-w-[372px] flex-col gap-2.5 self-end rounded-3xl bg-paper p-[18px] text-ink shadow-[0_30px_60px_-20px_rgb(0_0_0/0.45)]"
+        className="flex min-h-[26.5rem] w-full max-w-[372px] flex-col gap-2.5 self-end rounded-2xl bg-card p-[18px] text-ink shadow-[inset_0_0_0_1px_var(--line),0_24px_48px_-28px_rgb(17_17_17/0.35)]"
       >
         <div className="flex items-center gap-2 border-b border-line pb-3 text-xs text-muted">
           <span className="h-[7px] w-[7px] rounded-full bg-[#3c9a6e]" />
@@ -170,14 +170,14 @@ export function HeroChat() {
       >
         <path
           d="M112 2C112 44 40 20 22 70"
-          stroke="var(--copper-on-deep)"
+          stroke="var(--copper)"
           strokeWidth="2"
           strokeDasharray="2 7"
           strokeLinecap="round"
         />
         <path
           d="M12 60 21 73 33 64"
-          stroke="var(--copper-on-deep)"
+          stroke="var(--copper)"
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -185,17 +185,17 @@ export function HeroChat() {
       </svg>
       <div
         aria-hidden
-        className={`w-full max-w-[316px] self-start rounded-2xl bg-card p-[18px] text-ink shadow-[0_30px_60px_-20px_rgb(0_0_0/0.5)] transition duration-500 ease-[cubic-bezier(0.34,1.4,0.64,1)] ${
+        className={`w-full max-w-[316px] self-start rounded-xl bg-card p-[18px] text-ink shadow-[inset_0_0_0_1px_var(--line),0_24px_48px_-28px_rgb(17_17_17/0.35)] transition duration-500 ease-[cubic-bezier(0.34,1.4,0.64,1)] ${
           ticket ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
         }`}
       >
         <div className="flex items-center justify-between gap-3">
-          <span className="rounded-full bg-copper px-2.5 py-1 text-xs font-medium leading-none text-paper">
+          <span className="rounded-md bg-copper px-2.5 py-1 text-xs font-medium leading-none text-paper">
             New ticket
           </span>
           <span className="text-xs text-muted">In your inbox · just now</span>
         </div>
-        <p className="mt-3 font-serif text-2xl leading-[1.15] tracking-tight">Group discount for 5</p>
+        <p className="mt-3 font-display text-2xl leading-[1.15] tracking-tight">Group discount for 5</p>
         <p className="mt-1.5 text-sm leading-[1.45] text-muted">Customer email and the whole conversation attached.</p>
       </div>
     </div>
@@ -237,14 +237,14 @@ export function InboxSwitch() {
   return (
     <div ref={ref} className="grid items-center gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-[4.5rem]">
       <div>
-        <h2 className="font-serif text-5xl leading-[1.02] tracking-[-0.025em] sm:text-6xl">
+        <h2 className="font-display text-5xl leading-[1.02] tracking-[-0.025em] sm:text-6xl">
           {INBOX.length} new messages since lunch. Only <span className="text-copper">{NEEDS_YOU}</span> need you.
         </h2>
         <p className="mt-6 max-w-md text-lg leading-[1.55] text-muted">
           Most of what customers ask is already in your FAQ. Relaydesk answers those on your website and leaves you
           the questions that need a person.
         </p>
-        <div role="group" aria-label="Compare" className="relative mt-8 inline-flex rounded-full bg-panel p-1 text-sm">
+        <div role="group" aria-label="Compare" className="relative mt-8 inline-flex rounded-lg bg-panel p-1 text-sm">
           <span
             aria-hidden
             className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-card shadow-sm transition-transform duration-300 ${EASE} ${
@@ -257,7 +257,7 @@ export function InboxSwitch() {
               type="button"
               aria-pressed={on === value}
               onClick={() => setOn(value)}
-              className={`relative w-40 rounded-full py-2 font-medium transition-colors ${
+              className={`relative w-40 rounded-lg py-2 font-medium transition-colors ${
                 on === value ? "text-ink" : "text-muted hover:text-ink"
               }`}
             >
@@ -273,7 +273,7 @@ export function InboxSwitch() {
             Waiting on you: <span className="font-semibold tabular-nums text-ink">{count}</span>
           </span>
         </p>
-        <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-card shadow-[inset_0_0_0_1px_var(--line),0_24px_48px_-24px_rgb(27_61_49/0.28)]">
+        <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-card shadow-[inset_0_0_0_1px_var(--line),0_24px_48px_-24px_rgb(17_17_17/0.28)]">
           {INBOX.map((m, i) => {
             const state = !on ? "unread" : m.needsYou ? "you" : "done";
             const delay = { transitionDelay: on ? `${i * 90}ms` : "0ms" };
@@ -318,7 +318,7 @@ export function InboxSwitch() {
 }
 
 const ART = "flex h-[200px] items-center justify-center overflow-hidden rounded-2xl bg-panel p-5";
-const ART_SHADOW = "shadow-[0_12px_24px_-12px_rgb(27_61_49/0.3)]";
+const ART_SHADOW = "shadow-[0_12px_24px_-12px_rgb(17_17_17/0.3)]";
 
 /** A small picture of each setup step: the FAQ you paste, the script tag, the inbox. */
 export function StepArt({ step }: { step: number }) {
@@ -352,7 +352,7 @@ export function StepArt({ step }: { step: number }) {
             <br />
             {"  async></script>"}
           </div>
-          <span className="absolute bottom-0 right-0 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-forest shadow-[0_12px_24px_-8px_rgb(27_61_49/0.5)]">
+          <span className="absolute bottom-0 right-0 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-forest shadow-[0_12px_24px_-8px_rgb(17_17_17/0.5)]">
             <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none">
               <path d="M5 5h11a4 4 0 0 1 4 4v3a4 4 0 0 1-4 4h-4l-4 3v-3H7a2 2 0 0 1-2-2V5Z" fill="var(--paper)" />
             </svg>
@@ -380,9 +380,9 @@ export function StepArt({ step }: { step: number }) {
               </p>
               <p className="mt-0.5 truncate text-sm text-muted">{row.preview}</p>
               <p className="mt-2 flex items-center gap-2 text-xs">
-                <span className="rounded-full bg-panel px-2 py-1 font-medium leading-none">Open</span>
+                <span className="rounded-md bg-panel px-2 py-1 font-medium leading-none">Open</span>
                 <span
-                  className={`rounded-full px-2 py-1 font-medium leading-none ${
+                  className={`rounded-md px-2 py-1 font-medium leading-none ${
                     row.flag === "Needs you"
                       ? "bg-copper-soft text-copper"
                       : "text-forest shadow-[inset_0_0_0_1px_var(--forest)]"

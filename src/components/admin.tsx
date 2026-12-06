@@ -16,7 +16,7 @@ export function Section({
 }) {
   return (
     <section aria-label={title} className="border-t border-line py-10 first:border-t-0 first:pt-0">
-      <h2 className="font-serif text-2xl tracking-tight">{title}</h2>
+      <h2 className="font-display text-2xl tracking-tight">{title}</h2>
       {description ? <p className="mt-1.5 max-w-xl text-sm leading-[1.6] text-muted">{description}</p> : null}
       <div className="mt-4">{children}</div>
     </section>
@@ -26,9 +26,9 @@ export function Section({
 export const inputClass =
   "w-full rounded-[10px] border border-line bg-paper px-3.5 py-2.5 text-sm outline-none ring-forest/30 focus:ring-2";
 export const primaryButton =
-  "rounded-full bg-forest px-4 py-2.5 text-sm font-medium leading-none text-paper transition hover:bg-forest-2 active:scale-[0.98] disabled:opacity-50";
+  "rounded-lg bg-forest px-4 py-2.5 text-sm font-medium leading-none text-paper transition hover:bg-forest-2 active:scale-[0.98] disabled:opacity-50";
 export const secondaryButton =
-  "rounded-full px-4 py-2.5 text-sm font-medium leading-none shadow-[inset_0_0_0_1px_var(--line)] transition hover:bg-card active:scale-[0.98] disabled:opacity-50";
+  "rounded-lg px-4 py-2.5 text-sm font-medium leading-none shadow-[inset_0_0_0_1px_var(--line)] transition hover:bg-card active:scale-[0.98] disabled:opacity-50";
 
 export function CopyField({ label, value }: { label: string; value: string }) {
   const [copied, setCopied] = useState(false);

@@ -59,7 +59,7 @@ export function HelpArticle({
           <p className="text-xs font-medium text-muted">
             {article.category}
           </p>
-          <h1 className="mt-2 font-serif text-5xl leading-[1.05] tracking-[-0.02em]">{article.title}</h1>
+          <h1 className="mt-2 font-display text-5xl leading-[1.05] tracking-[-0.02em]">{article.title}</h1>
           <p className="mt-3 text-muted">{article.summary}</p>
           <div className="mt-10 max-w-[34rem] space-y-4 text-[1.05rem] leading-7 text-ink">
             {article.body.split("\n\n").map((para) => (
@@ -69,12 +69,12 @@ export function HelpArticle({
 
           <section className="mt-14 flex max-w-[34rem] flex-col gap-4 rounded-xl bg-forest/5 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="font-serif text-xl tracking-tight">Still stuck?</h2>
+              <h2 className="font-display text-xl tracking-tight">Still stuck?</h2>
               <p className="mt-0.5 text-sm text-muted">
                 The chat answers from these articles and opens a ticket when it can&apos;t.
               </p>
             </div>
-            <OpenChatButton className="shrink-0 rounded-full bg-forest px-5 py-3 text-sm font-medium text-paper transition hover:bg-forest-2 active:scale-[0.98]">
+            <OpenChatButton className="shrink-0 rounded-lg bg-forest px-5 py-3 text-sm font-medium text-paper transition hover:bg-forest-2 active:scale-[0.98]">
               Chat with support
             </OpenChatButton>
           </section>

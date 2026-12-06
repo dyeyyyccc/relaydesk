@@ -32,7 +32,7 @@ export default function HomePage() {
           <p className="text-sm text-muted">
             Product analytics
           </p>
-          <h1 className="mt-4 font-serif text-5xl leading-[1.04] tracking-[-0.025em] text-ink sm:text-6xl">
+          <h1 className="mt-4 font-display text-5xl leading-[1.04] tracking-[-0.025em] text-ink sm:text-6xl">
             Charts that tell you what users did, not what they said they would.
           </h1>
           <p className="mt-5 max-w-md text-base leading-7 text-muted">
@@ -43,7 +43,7 @@ export default function HomePage() {
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
               href="/help"
-              className="rounded-full bg-forest px-5 py-3.5 text-sm font-medium text-paper transition hover:bg-forest-2 active:scale-[0.98]"
+              className="rounded-lg bg-forest px-5 py-3.5 text-sm font-medium text-paper transition hover:bg-forest-2 active:scale-[0.98]"
             >
               Get started free
             </Link>
@@ -77,13 +77,13 @@ export default function HomePage() {
           <p className="text-sm text-muted">
             How it works
           </p>
-          <h2 className="mt-3 max-w-md font-serif text-4xl leading-[1.06] tracking-[-0.02em] sm:text-5xl">
+          <h2 className="mt-3 max-w-md font-display text-4xl leading-[1.06] tracking-[-0.02em] sm:text-5xl">
             No contact form. The widget files the ticket.
           </h2>
           <p className="mt-4 max-w-sm text-muted">
             Three steps, one conversation. Try them with the bubble in the corner.
           </p>
-          <OpenChatButton className="group mt-7 inline-flex items-center gap-1.5 rounded-full px-5 py-3 text-sm font-medium text-forest shadow-[inset_0_0_0_1px_var(--line)] transition hover:bg-card active:scale-[0.98]">
+          <OpenChatButton className="group mt-7 inline-flex items-center gap-1.5 rounded-lg px-5 py-3 text-sm font-medium text-forest shadow-[inset_0_0_0_1px_var(--line)] transition hover:bg-card active:scale-[0.98]">
             Open the chat
             <IconChevron className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
           </OpenChatButton>
@@ -96,7 +96,7 @@ export default function HomePage() {
               </span>
               <div>
                 <p className="text-sm font-medium text-muted">{step.title}</p>
-                <p className="mt-2 font-serif text-2xl">{step.lead}</p>
+                <p className="mt-2 font-display text-2xl">{step.lead}</p>
                 <p className="mt-2 max-w-md text-sm leading-6 text-muted">{step.body}</p>
               </div>
             </li>

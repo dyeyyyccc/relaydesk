@@ -41,7 +41,7 @@ export function HelpIndex({
 
   return (
     <main className="mx-auto max-w-4xl px-6 py-16">
-      <h1 className="text-center font-serif text-5xl leading-[1.02] tracking-[-0.025em] sm:text-6xl">
+      <h1 className="text-center font-display text-5xl leading-[1.02] tracking-[-0.025em] sm:text-6xl">
         How can we help?
       </h1>
       <p className="mx-auto mt-3 max-w-lg text-center text-muted">{intro}</p>
@@ -54,7 +54,7 @@ export function HelpIndex({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Describe your issue"
-          className="w-full rounded-full border border-line bg-card py-3.5 pl-11 pr-5 text-sm outline-none ring-forest/20 focus:ring-2"
+          className="w-full rounded-lg border border-line bg-card py-3.5 pl-11 pr-5 text-sm outline-none ring-forest/20 focus:ring-2"
         />
       </label>
 
@@ -84,7 +84,7 @@ export function HelpIndex({
               className="grid gap-3 py-7 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-10"
             >
               <div>
-                <h2 className="font-serif text-xl tracking-tight">{category}</h2>
+                <h2 className="font-display text-xl tracking-tight">{category}</h2>
                 <p className="mt-1 text-sm text-muted">{categoryBlurbs[category] ?? ""}</p>
                 <p className="mt-2 text-xs tabular-nums text-muted">
                   {list.length} {list.length === 1 ? "article" : "articles"}

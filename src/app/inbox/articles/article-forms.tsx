@@ -164,14 +164,14 @@ export function ImportArticles() {
       <div className="flex flex-wrap gap-3 text-sm">
         <label className="flex items-center gap-2">
           <span className="text-muted">Format</span>
-          <select value={format} onChange={(e) => setFormat(e.target.value as "markdown" | "json")} className="rounded-full border border-line bg-paper px-3 py-1.5">
+          <select value={format} onChange={(e) => setFormat(e.target.value as "markdown" | "json")} className="rounded-lg border border-line bg-paper px-3 py-1.5">
             <option value="markdown">Markdown</option>
             <option value="json">JSON</option>
           </select>
         </label>
         <label className="flex items-center gap-2">
           <span className="text-muted">Existing articles</span>
-          <select value={mode} onChange={(e) => setMode(e.target.value as "add" | "replace")} className="rounded-full border border-line bg-paper px-3 py-1.5">
+          <select value={mode} onChange={(e) => setMode(e.target.value as "add" | "replace")} className="rounded-lg border border-line bg-paper px-3 py-1.5">
             <option value="add">Keep, update matching titles</option>
             <option value="replace">Replace all</option>
           </select>
