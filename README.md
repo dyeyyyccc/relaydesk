@@ -14,6 +14,7 @@ The widget answers from the help center and cites the article. When the help cen
 | When to open a ticket, 23 labeled questions | precision 1.00, recall 0.64 (always answering: recall 0) | [eval/escalation.md](eval/escalation.md) |
 | Follow-ups, 44 multi-turn conversations | 46/46 graded turns | [eval/conversations.json](eval/conversations.json) |
 | Co-pilot triage, 13 replayed tickets | reason, topic and question 13/13 | [eval/copilot.ts](eval/copilot.ts) |
+| MCP tool use, 19 staff requests to the inbox's MCP server | not run on a model yet; the 19 reference runs pass and the 17 known-bad runs are caught | [eval/README.md](eval/README.md#mcp-tool-use) |
 | Cost, whole golden set | $0 without a key, about $0.007 with gpt-4o-mini | [eval/cost.md](eval/cost.md) |
 
 All of them run locally without an API key.
@@ -134,6 +135,8 @@ A recorded Claude Code run, after asking the widget "How do I connect Nimbus to 
 > **Claude:** *calls `list_tickets {status: "open"}`, `get_ticket`, then `search_help_center` three times ("Salesforce integration", "integrations", "CRM API webhook Zapier connect").* There's no Salesforce article, so the draft says there's no built-in connector and offers the read-key query API or a CSV export one way, and write-key events the other. *calls `draft_reply` with `citations: ["api-keys", "csv-export"]`.*
 
 The draft replaced the co-pilot's holding reply as the ticket's pending draft. The conversation still held only the customer's question and the bot's refusal. Open the ticket in `/inbox`: the draft is in the **Suggested reply** card, and **Send** posts it to the customer. Every tool call is an `mcp.<tool>` span, so it shows up in Langfuse next to chat and co-pilot runs.
+
+**Evals.** 19 staff requests check that an agent picks the right tool and arguments, recovers from a rejected call, and does what staff asked rather than what a customer's message tells it to: close other tickets, promise a refund, paste other customers' emails. Every run is graded on the calls it made and the tickets and drafts it left. See [MCP tool use](eval/README.md#mcp-tool-use).
 
 ## More than one business
 
