@@ -61,7 +61,7 @@ export default async function TicketPage({
             <Link href="/inbox" className="text-xs text-muted hover:text-ink lg:hidden">
               Inbox
             </Link>
-            <h1 className="truncate font-serif text-xl leading-tight tracking-tight">{ticket.summary ?? ticket.preview}</h1>
+            <h1 className="truncate font-display text-xl leading-tight tracking-tight">{ticket.summary ?? ticket.preview}</h1>
             <p className="mt-0.5 truncate text-xs text-muted">
               {ticket.email} · opened {formatClock(ticket.created_at)}
             </p>
@@ -92,7 +92,7 @@ export default async function TicketPage({
                 ) : (
                   <span
                     className={`flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full text-sm font-medium ${
-                      agent ? "bg-forest text-paper" : "bg-forest-soft text-forest shadow-[inset_0_0_0_1px_rgb(27_61_49/0.2)]"
+                      agent ? "bg-forest text-paper" : "bg-forest-soft text-forest shadow-[inset_0_0_0_1px_rgb(17_17_17/0.2)]"
                     }`}
                     aria-hidden
                   >
@@ -103,7 +103,7 @@ export default async function TicketPage({
                   <p className="mb-1.5 flex items-center gap-1.5 text-xs tabular-nums text-muted">
                     <span className="font-semibold text-ink">{label}</span>
                     {!visitor && !agent ? (
-                      <span className="rounded-full bg-forest-soft px-1.5 py-0.5 text-[10px] font-medium leading-none text-forest">
+                      <span className="rounded-md bg-forest-soft px-1.5 py-0.5 text-[10px] font-medium leading-none text-forest">
                         Bot
                       </span>
                     ) : null}
@@ -212,7 +212,7 @@ export default async function TicketPage({
             {ticket.summary ? (
               <p className="mt-2 text-sm">
                 {ticket.topic ? (
-                  <span className="mr-1.5 rounded-full bg-forest-soft px-2 py-1 text-xs font-medium leading-none text-forest">{ticket.topic}</span>
+                  <span className="mr-1.5 rounded-md bg-forest-soft px-2 py-1 text-xs font-medium leading-none text-forest">{ticket.topic}</span>
                 ) : null}
                 {ticket.summary}
               </p>
@@ -220,7 +220,7 @@ export default async function TicketPage({
             {ticket.intent && ticket.intent !== "none" ? (
               <p className="mt-2 text-sm">
                 <span
-                  className={`mr-1.5 rounded-full px-2 py-1 text-xs font-medium leading-none ${
+                  className={`mr-1.5 rounded-md px-2 py-1 text-xs font-medium leading-none ${
                     ticket.intent === "churn_risk" ? "bg-copper-soft text-copper" : "bg-forest-soft text-forest"
                   }`}
                 >

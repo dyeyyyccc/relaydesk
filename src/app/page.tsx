@@ -47,7 +47,7 @@ const UNDER_THE_HOOD = [
 
 const PAGE = "mx-auto max-w-[73rem] px-6";
 const PILL =
-  "group inline-flex items-center gap-2 rounded-full text-sm font-medium transition active:scale-[0.97]";
+  "group inline-flex items-center gap-2 rounded-lg text-sm font-medium transition active:scale-[0.97]";
 
 function PrimaryCta({ onDeep = false, large = false }: { onDeep?: boolean; large?: boolean }) {
   return (
@@ -72,31 +72,31 @@ export default function LandingPage() {
     <div className="min-h-full bg-paper text-ink">
       <a
         href="#main"
-        className="sr-only z-50 rounded-md bg-paper px-3 py-2 text-sm text-deep focus:not-sr-only focus:fixed focus:left-4 focus:top-3"
+        className="sr-only z-50 rounded-md bg-forest px-3 py-2 text-sm text-paper focus:not-sr-only focus:fixed focus:left-4 focus:top-3"
       >
         Skip to content
       </a>
-      <header data-surface="dark" className="sticky top-0 z-30 bg-deep/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-line/70 bg-paper/90 backdrop-blur">
         <div className={`${PAGE} flex h-[4.5rem] items-center justify-between text-sm`}>
           <Link href="/">
-            <Brand onDeep />
+            <Brand />
           </Link>
-          <nav aria-label="Main" className="flex items-center gap-1 text-on-deep-muted sm:gap-5">
-            <a href="#how" className="hidden px-2 py-1.5 transition-colors hover:text-paper sm:block">
+          <nav aria-label="Main" className="flex items-center gap-1 text-muted sm:gap-5">
+            <a href="#how" className="hidden px-2 py-1.5 transition-colors hover:text-ink sm:block">
               How it works
             </a>
-            <Link href="/demo" className="hidden px-2 py-1.5 transition-colors hover:text-paper sm:block">
+            <Link href="/demo" className="hidden px-2 py-1.5 transition-colors hover:text-ink sm:block">
               Demo
             </Link>
-            <a href="#contact" className="hidden px-2 py-1.5 transition-colors hover:text-paper sm:block">
+            <a href="#contact" className="hidden px-2 py-1.5 transition-colors hover:text-ink sm:block">
               Contact
             </a>
-            <Link href="/login" className="px-2 py-1.5 transition-colors hover:text-paper">
+            <Link href="/login" className="px-2 py-1.5 transition-colors hover:text-ink">
               Log in
             </Link>
             <Link
               href="/signup"
-              className="rounded-full bg-paper px-4 py-2 font-medium text-deep transition hover:bg-card active:scale-[0.97]"
+              className="rounded-lg bg-forest px-4 py-2 font-medium text-paper transition hover:bg-forest-2 active:scale-[0.97]"
             >
               Start free
             </Link>
@@ -105,42 +105,42 @@ export default function LandingPage() {
       </header>
 
       <main id="main" tabIndex={-1} className="outline-none">
-        <section data-surface="dark" className="bg-deep text-paper">
-          <div
-            className={`${PAGE} grid items-center gap-12 pb-24 pt-14 xl:grid-cols-[minmax(0,1fr)_460px] xl:gap-10 xl:pb-28 xl:pt-16`}
-          >
-            <Reveal>
-              <p className={`max-w-sm text-sm text-on-deep-muted ${fadeUp}`}>
+        <section>
+          <div className={`${PAGE} pt-16 sm:pt-20`}>
+            <Reveal className="flex flex-col items-center text-center">
+              <p className={`max-w-md text-sm text-muted ${fadeUp}`}>
                 For clinics, online brands, and service businesses that answer the same questions all day
               </p>
               <RevealHeadline
-                className="mt-6 font-serif text-[2.6rem] leading-[1.04] tracking-[-0.025em] sm:text-6xl xl:whitespace-nowrap xl:text-[3.625rem]"
+                className="mt-6 font-display text-[2.6rem] leading-[1.04] tracking-[-0.035em] text-muted sm:text-6xl xl:text-[4.5rem]"
                 lines={[
                   "Answers your customers",
                   "from your own FAQ.",
-                  <em key="hand-off" className="text-copper-on-deep">
+                  <span key="hand-off" className="text-ink">
                     The hard ones come to you.
-                  </em>,
+                  </span>,
                 ]}
               />
-              <p className={`mt-7 max-w-xl text-lg leading-[1.55] text-on-deep-muted delay-500 ${fadeUp}`}>
+              <p className={`mt-7 max-w-xl text-lg leading-[1.55] delay-500 ${fadeUp}`}>
                 Relaydesk sits on your website, answers from your FAQ, and links the entry it used. When your FAQ
                 doesn&apos;t cover a question, it opens a ticket for your team.
               </p>
-              <div className={`mt-9 flex flex-wrap items-center gap-3 delay-[600ms] ${fadeUp}`}>
-                <PrimaryCta onDeep large />
+              <div className={`mt-9 flex flex-wrap items-center justify-center gap-3 delay-[600ms] ${fadeUp}`}>
+                <PrimaryCta large />
                 <Link
                   href="/demo"
-                  className={`${PILL} px-7 py-4 text-base shadow-[inset_0_0_0_1px_rgb(243_238_228/0.35)] hover:bg-paper/10`}
+                  className={`${PILL} bg-card px-7 py-4 text-base shadow-[inset_0_0_0_1px_var(--line)] hover:bg-panel`}
                 >
                   Try the demo
                 </Link>
               </div>
-              <p className={`mt-5 text-sm text-on-deep-muted delay-700 ${fadeUp}`}>
+              <p className={`mt-5 text-sm text-muted delay-700 ${fadeUp}`}>
                 Paste your FAQ, add one line to your site. No call with sales.
               </p>
             </Reveal>
-            <HeroChat />
+            <div className="mx-auto mt-16 max-w-[46rem] rounded-t-3xl bg-panel px-6 pb-12 pt-10 sm:px-16">
+              <HeroChat />
+            </div>
           </div>
         </section>
 
@@ -149,7 +149,7 @@ export default function LandingPage() {
           <Reveal className="mt-24 grid gap-10 border-t border-line pt-10 sm:grid-cols-3 sm:gap-12">
             {PROMISES.map((p, i) => (
               <div key={p.title} style={{ transitionDelay: `${i * 100}ms` }} className={fadeUp}>
-                <h3 className="font-serif text-2xl tracking-tight">{p.title}</h3>
+                <h3 className="font-display text-2xl tracking-tight">{p.title}</h3>
                 <p className="mt-2.5 text-sm leading-[1.65] text-muted">{p.body}</p>
               </div>
             ))}
@@ -161,7 +161,7 @@ export default function LandingPage() {
             <div className="flex flex-wrap items-end justify-between gap-6">
               <div>
                 <p className={eyebrow}>How it works</p>
-                <h2 className="mt-3 font-serif text-4xl leading-[1.05] tracking-[-0.02em] sm:text-[2.75rem]">
+                <h2 className="mt-3 font-display text-4xl leading-[1.05] tracking-[-0.02em] sm:text-[2.75rem]">
                   Set up in three steps.
                 </h2>
               </div>
@@ -175,7 +175,7 @@ export default function LandingPage() {
                     <span className="mt-6 flex h-7 w-7 items-center justify-center rounded-full bg-forest text-sm font-medium tabular-nums text-paper">
                       {i + 1}
                     </span>
-                    <h3 className="mt-3.5 font-serif text-2xl tracking-tight">{step.title}</h3>
+                    <h3 className="mt-3.5 font-display text-2xl tracking-tight">{step.title}</h3>
                     <p className="mt-2 text-sm leading-[1.6] text-muted">{step.body}</p>
                   </li>
                 ))}
@@ -184,27 +184,27 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section data-surface="dark" className="bg-deep text-paper">
+        <section className="border-y border-line bg-card">
           <div className={`${PAGE} py-24 sm:py-28`}>
-            <p className="text-sm text-on-deep-muted">How it&apos;s tested</p>
+            <p className="text-sm text-muted">How it&apos;s tested</p>
             <div className="mt-3 grid items-end gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-[4.5rem]">
-              <h2 className="font-serif text-4xl leading-[1.08] tracking-[-0.02em] sm:text-[2.75rem]">
+              <h2 className="font-display text-4xl leading-[1.08] tracking-[-0.02em] sm:text-[2.75rem]">
                 We check it against customer questions before every update.
               </h2>
-              <p className="leading-[1.65] text-on-deep-muted">
+              <p className="leading-[1.65] text-muted">
                 The test questions come with the right answers written down, so we can see when it gets one wrong.
                 Each number links to its test if you or your developer want to check it.
               </p>
             </div>
-            <ul className="mt-16 grid gap-10 border-t border-line-on-deep pt-10 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="mt-16 grid gap-10 border-t border-line pt-10 sm:grid-cols-2 lg:grid-cols-4">
               {UNDER_THE_HOOD.map((item) => (
                 <li key={item.label}>
                   <a href={item.href} className="group flex flex-col gap-2.5">
-                    <span className="whitespace-nowrap font-serif text-6xl leading-none tracking-[-0.02em] tabular-nums">
+                    <span className="whitespace-nowrap font-display text-6xl leading-none tracking-[-0.02em] tabular-nums">
                       {item.stat}
                     </span>
-                    <span className="max-w-[15rem] text-sm leading-normal text-on-deep-muted">{item.label}</span>
-                    <span className="mt-1 text-xs font-medium underline underline-offset-[3px] group-hover:text-copper-on-deep">
+                    <span className="max-w-[15rem] text-sm leading-normal text-muted">{item.label}</span>
+                    <span className="mt-1 text-xs font-medium underline underline-offset-[3px] group-hover:text-forest-2">
                       {item.link} <span aria-hidden>↗</span>
                     </span>
                   </a>
@@ -218,8 +218,8 @@ export default function LandingPage() {
           <div className={`${PAGE} grid gap-10 py-24 sm:py-28 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-[4.5rem]`}>
             <div>
               <p className={eyebrow}>Get in touch</p>
-              <h2 className="mt-3 font-serif text-5xl leading-[1.02] tracking-[-0.025em] sm:text-6xl">
-                Run it on your questions <em>for free.</em>
+              <h2 className="mt-3 font-display text-5xl leading-[1.02] tracking-[-0.025em] sm:text-6xl">
+                Run it on your questions <span className="text-muted">for free.</span>
               </h2>
             </div>
             <div className="lg:pt-9">

@@ -91,17 +91,17 @@ export function DraftCard({
 
   const send = () => void call(`/api/tickets/${ticketId}/draft/${draft.id}`, { action: "send", body: text });
   const outlined =
-    "rounded-full px-4 py-2.5 text-sm font-medium leading-none shadow-[inset_0_0_0_1px_var(--line)] transition hover:bg-paper active:scale-[0.98] disabled:opacity-50";
+    "rounded-lg px-4 py-2.5 text-sm font-medium leading-none shadow-[inset_0_0_0_1px_var(--line)] transition hover:bg-paper active:scale-[0.98] disabled:opacity-50";
 
   return (
     <section
       aria-label="Suggested reply"
-      className="mx-7 mb-6 mt-3 overflow-hidden rounded-2xl bg-card shadow-[inset_0_0_0_1px_var(--line),0_20px_40px_-24px_rgb(27_61_49/0.3)]"
+      className="mx-7 mb-6 mt-3 overflow-hidden rounded-2xl bg-card shadow-[inset_0_0_0_1px_var(--line),0_20px_40px_-24px_rgb(17_17_17/0.3)]"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 bg-forest-soft px-[18px] py-3">
         <p className="flex items-center gap-2.5 text-sm">
           <span className="font-medium text-forest">Suggested reply</span>
-          <span className="rounded-full px-2 py-1 text-xs font-medium leading-none text-forest shadow-[inset_0_0_0_1px_var(--forest)]">
+          <span className="rounded-md px-2 py-1 text-xs font-medium leading-none text-forest shadow-[inset_0_0_0_1px_var(--forest)]">
             {draft.kind === "answer" ? "Answer" : "Holding reply"}
           </span>
           <span className="text-xs text-muted">{draft.model}</span>
@@ -150,7 +150,7 @@ export function DraftCard({
             id={`reject-${draft.id}`}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            className="rounded-full border border-line bg-card px-3 py-2 text-xs"
+            className="rounded-lg border border-line bg-card px-3 py-2 text-xs"
           >
             {REJECT_REASONS.map((r) => (
               <option key={r.value} value={r.value}>{r.label}</option>
@@ -168,7 +168,7 @@ export function DraftCard({
             type="button"
             disabled={pending || !text.trim()}
             onClick={send}
-            className="rounded-full bg-forest px-4 py-2.5 text-sm font-medium leading-none text-paper transition hover:bg-forest-2 active:scale-[0.98] disabled:opacity-50"
+            className="rounded-lg bg-forest px-4 py-2.5 text-sm font-medium leading-none text-paper transition hover:bg-forest-2 active:scale-[0.98] disabled:opacity-50"
           >
             {text.trim() === draft.body ? "Send" : "Send edited"}
           </button>

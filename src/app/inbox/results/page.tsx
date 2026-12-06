@@ -20,7 +20,7 @@ export default async function ResultsPage() {
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-10">
-      <h1 className="font-serif text-4xl leading-[1.05] tracking-[-0.02em]">Results</h1>
+      <h1 className="font-display text-4xl leading-[1.05] tracking-[-0.02em]">Results</h1>
       <p className="mt-3 text-sm leading-[1.6] text-muted">What the chat did for {business.name} in the last {DAYS} days.</p>
 
       <dl className="mt-8 grid gap-3 sm:grid-cols-3">
@@ -35,7 +35,7 @@ export default async function ResultsPage() {
         ].map((stat) => (
           <div key={stat.label} className="rounded-2xl bg-card px-4 py-3.5 shadow-[inset_0_0_0_1px_var(--line)]">
             <dt className="text-sm text-muted">{stat.label}</dt>
-            <dd className="mt-1 font-serif text-3xl tracking-tight">{stat.value}</dd>
+            <dd className="mt-1 font-display text-3xl tracking-tight">{stat.value}</dd>
             {stat.note ? <dd className="mt-0.5 text-xs text-muted">{stat.note}</dd> : null}
           </div>
         ))}

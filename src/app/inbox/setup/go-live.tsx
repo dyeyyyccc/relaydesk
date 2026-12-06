@@ -10,8 +10,8 @@ export function GoLive({ live, canGoLive }: { live: boolean; canGoLive: boolean 
         <span
           className={
             live
-              ? "rounded-full bg-forest-soft px-2.5 py-1.5 text-xs font-medium leading-none text-forest"
-              : "rounded-full bg-line px-2.5 py-1 text-xs font-medium text-muted"
+              ? "rounded-md bg-forest-soft px-2.5 py-1.5 text-xs font-medium leading-none text-forest"
+              : "rounded-md bg-line px-2.5 py-1 text-xs font-medium text-muted"
           }
         >
           {live ? "Live" : "Not live"}

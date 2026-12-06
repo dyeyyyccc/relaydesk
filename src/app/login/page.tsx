@@ -35,7 +35,7 @@ export default function LoginPage() {
           <Logo />
         </Link>
         <form onSubmit={onSubmit} className="m-auto w-full max-w-sm py-16">
-          <h1 className="font-serif text-4xl leading-[1.05] tracking-[-0.02em]">Staff inbox</h1>
+          <h1 className="font-display text-4xl leading-[1.05] tracking-[-0.02em]">Staff inbox</h1>
           <p className="mt-3 text-sm leading-[1.6] text-muted">
             Nimbus demo: <code className="text-ink">staff@nimbus.demo</code> with password{" "}
             <code className="text-ink">nimbus-demo</code>.
@@ -64,7 +64,7 @@ export default function LoginPage() {
           {error ? <p className="mt-2 text-sm text-copper">{error}</p> : null}
           <button
             type="submit"
-            className="mt-5 w-full rounded-full bg-forest py-3.5 text-sm font-medium text-paper transition hover:bg-forest-2 active:scale-[0.98]"
+            className="mt-5 w-full rounded-lg bg-forest py-3.5 text-sm font-medium text-paper transition hover:bg-forest-2 active:scale-[0.98]"
           >
             Sign in
           </button>
@@ -81,7 +81,7 @@ export default function LoginPage() {
         <p className="text-xs text-muted">Nimbus · Relaydesk demo</p>
       </section>
       <section data-surface="dark" className="relative hidden overflow-hidden bg-deep p-12 lg:flex lg:flex-col lg:justify-end">
-        <p className="max-w-lg font-serif text-[2.75rem] leading-[1.08] tracking-[-0.02em] text-paper">
+        <p className="max-w-lg font-display text-[2.75rem] leading-[1.08] tracking-[-0.02em] text-paper">
           &ldquo;Seat count on the invoice is a snapshot. If someone left on day 28
           they still appear.&rdquo;
         </p>

@@ -9,7 +9,7 @@ export function AuthCard({ title, intro, children }: { title: string; intro: Rea
         <Brand />
       </Link>
       <div className="m-auto w-full max-w-sm py-12">
-        <h1 className="font-serif text-4xl leading-[1.05] tracking-[-0.02em]">{title}</h1>
+        <h1 className="font-display text-4xl leading-[1.05] tracking-[-0.02em]">{title}</h1>
         <p className="mt-3 text-sm leading-[1.6] text-muted">{intro}</p>
         {children}
       </div>

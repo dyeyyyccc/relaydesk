@@ -81,7 +81,7 @@ export function TicketList({
     <section className="flex h-full min-h-0 w-full flex-col border-r border-line bg-card">
       <header className="border-b border-line px-4 pb-3.5 pt-5">
         <div className="flex items-baseline justify-between">
-          <h1 className="font-serif text-2xl tracking-tight">
+          <h1 className="font-display text-2xl tracking-tight">
             Inbox <span className="ml-1 font-sans text-xs tabular-nums text-muted">{tickets.length}</span>
           </h1>
           <CopilotToggle on={copilotOn} />
@@ -107,8 +107,8 @@ export function TicketList({
               onClick={() => setFilter(key)}
               className={
                 filter === key
-                  ? "rounded-full bg-forest px-3 py-1.5 text-xs font-medium capitalize text-paper"
-                  : "rounded-full px-3 py-1.5 text-xs font-medium capitalize text-muted transition-colors hover:bg-paper hover:text-ink"
+                  ? "rounded-lg bg-forest px-3 py-1.5 text-xs font-medium capitalize text-paper"
+                  : "rounded-lg px-3 py-1.5 text-xs font-medium capitalize text-muted transition-colors hover:bg-paper hover:text-ink"
               }
             >
               {key}
@@ -158,13 +158,13 @@ export function TicketList({
                           <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted">
                             <StatusPill status={ticket.status} />
                             {ticket.has_draft ? (
-                              <span className="rounded-full px-2 py-1 font-medium leading-none text-forest shadow-[inset_0_0_0_1px_var(--forest)]">
+                              <span className="rounded-md px-2 py-1 font-medium leading-none text-forest shadow-[inset_0_0_0_1px_var(--forest)]">
                                 Draft ready
                               </span>
                             ) : null}
                             {ticket.intent && ticket.intent !== "none" ? (
                               <span
-                                className={`rounded-full px-2 py-1 font-medium leading-none ${
+                                className={`rounded-md px-2 py-1 font-medium leading-none ${
                                   ticket.intent === "churn_risk"
                                     ? "bg-copper-soft text-copper"
                                     : "bg-forest-soft text-forest"

@@ -43,7 +43,7 @@ export function ReplyForm({ ticketId, email }: { ticketId: string; email: string
   return (
     <form
       onSubmit={onSubmit}
-      className="mx-7 mb-6 mt-3 overflow-hidden rounded-2xl bg-card shadow-[inset_0_0_0_1px_var(--line),0_20px_40px_-24px_rgb(27_61_49/0.3)]"
+      className="mx-7 mb-6 mt-3 overflow-hidden rounded-2xl bg-card shadow-[inset_0_0_0_1px_var(--line),0_20px_40px_-24px_rgb(17_17_17/0.3)]"
     >
       <textarea
         required
@@ -60,7 +60,7 @@ export function ReplyForm({ ticketId, email }: { ticketId: string; email: string
         <button
           type="submit"
           disabled={pending}
-          className="shrink-0 rounded-full bg-forest px-4 py-2.5 text-sm font-medium leading-none text-paper transition hover:bg-forest-2 active:scale-[0.98] disabled:opacity-50"
+          className="shrink-0 rounded-lg bg-forest px-4 py-2.5 text-sm font-medium leading-none text-paper transition hover:bg-forest-2 active:scale-[0.98] disabled:opacity-50"
         >
           Send
         </button>

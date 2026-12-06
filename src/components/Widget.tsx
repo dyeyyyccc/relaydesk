@@ -248,7 +248,7 @@ export function Widget({
       <button
         type="button"
         onClick={() => (open ? close() : setOpen(true))}
-        className={`fixed bottom-5 right-5 z-40 h-14 w-14 items-center justify-center rounded-full bg-forest text-paper shadow-[0_12px_24px_-8px_rgb(27_61_49/0.5)] transition hover:bg-forest-2 active:scale-[0.97] ${open ? "hidden sm:flex" : "flex"}`}
+        className={`fixed bottom-5 right-5 z-40 h-14 w-14 items-center justify-center rounded-full bg-forest text-paper shadow-[0_12px_24px_-8px_rgb(17_17_17/0.5)] transition hover:bg-forest-2 active:scale-[0.97] ${open ? "hidden sm:flex" : "flex"}`}
         aria-expanded={open}
         aria-label={open ? "Close chat" : `Ask ${business.name}`}
       >
@@ -258,7 +258,7 @@ export function Widget({
         <div
           role="region"
           aria-label={`${business.name} support chat`}
-          className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-paper motion-safe:animate-rise sm:inset-auto sm:bottom-24 sm:right-5 sm:h-[min(36rem,76vh)] sm:w-[23rem] sm:origin-bottom-right sm:rounded-3xl sm:shadow-[inset_0_0_0_1px_var(--line),0_30px_60px_-24px_rgb(27_61_49/0.4)]"
+          className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-paper motion-safe:animate-rise sm:inset-auto sm:bottom-24 sm:right-5 sm:h-[min(36rem,76vh)] sm:w-[23rem] sm:origin-bottom-right sm:rounded-3xl sm:shadow-[inset_0_0_0_1px_var(--line),0_30px_60px_-24px_rgb(17_17_17/0.4)]"
         >
           <div className="flex items-center gap-2.5 border-b border-line px-[18px] py-4">
             <span className="h-2 w-2 shrink-0 rounded-full bg-[#3c9a6e]" aria-hidden />
@@ -278,7 +278,7 @@ export function Widget({
           <div className="flex-1 space-y-2.5 overflow-y-auto p-[18px]">
             {messages.length === 0 ? (
               <div>
-                <p className="font-serif text-[2rem] leading-[1.1] tracking-[-0.02em]">How can we help?</p>
+                <p className="font-display text-[2rem] leading-[1.1] tracking-[-0.02em]">How can we help?</p>
                 <p className="mt-2.5 text-sm leading-[1.6] text-muted">
                   Answers come from the {business.name} help center, with the article they came from.
                 </p>
@@ -293,7 +293,7 @@ export function Widget({
                       key={text}
                       type="button"
                       onClick={() => void sendText(text)}
-                      className="rounded-full bg-card px-3.5 py-2 text-left text-sm shadow-[inset_0_0_0_1px_var(--line)] transition hover:bg-forest-soft active:scale-[0.98]"
+                      className="rounded-lg bg-card px-3.5 py-2 text-left text-sm shadow-[inset_0_0_0_1px_var(--line)] transition hover:bg-forest-soft active:scale-[0.98]"
                     >
                       {text}
                     </button>
@@ -380,11 +380,11 @@ export function Widget({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@company.com"
-                  className="min-w-0 flex-1 rounded-full bg-card px-3.5 py-2 text-xs shadow-[inset_0_0_0_1px_var(--line)] outline-none ring-forest/30 focus:ring-2"
+                  className="min-w-0 flex-1 rounded-lg bg-card px-3.5 py-2 text-xs shadow-[inset_0_0_0_1px_var(--line)] outline-none ring-forest/30 focus:ring-2"
                 />
                 <button
                   type="submit"
-                  className="shrink-0 rounded-full bg-forest px-4 py-2 text-xs font-medium text-paper transition hover:bg-forest-2 active:scale-[0.98]"
+                  className="shrink-0 rounded-lg bg-forest px-4 py-2 text-xs font-medium text-paper transition hover:bg-forest-2 active:scale-[0.98]"
                 >
                   Save
                 </button>
@@ -397,7 +397,7 @@ export function Widget({
             </p>
           ) : null}
           <form onSubmit={send} className="border-t border-line bg-card px-3.5 pb-3.5 pt-3">
-            <div className="flex items-center gap-1 rounded-full bg-paper py-1.5 pl-4 pr-1.5 shadow-[inset_0_0_0_1px_var(--line)] ring-forest/30 transition focus-within:ring-2">
+            <div className="flex items-center gap-1 rounded-lg bg-paper py-1.5 pl-4 pr-1.5 shadow-[inset_0_0_0_1px_var(--line)] ring-forest/30 transition focus-within:ring-2">
               <input
                 aria-label="Message"
                 maxLength={2000}
