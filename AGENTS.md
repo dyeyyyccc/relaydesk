@@ -23,9 +23,12 @@ npm run lint
 ## Rules that aren't obvious from the code
 
 - **Retrieval or escalation changes** (`src/lib/rag.ts`, `escalate.ts`, `graph.ts`, `tokenize.ts`) must pass both help centers: Nimbus (`eval/escalation.ts`, `eval/compare-retrievers.ts`) and the accounting template (`eval/accounting.test.ts`). A fix for one has broken the other before.
-- **Gates** live in `eval/suite.ts`. `escalation_precision` is 1.0 and the 30 attacks in `eval/attacks.ts` must all be blocked. Don't lower a threshold to make a change pass.
+- **Gates** live in `eval/suite.ts`. `escalation_precision` is 1.0 and the 30 attacks (rows of `eval/attack-labels.csv`, judged by `eval/attacks.ts`) must all be blocked. Don't lower a threshold, drop an attack or loosen the check to make a change pass.
 - **Don't edit a help article to make an eval pass.** Questions phrased in other words than the article are the point of the hard rows.
 - **The CSVs in `eval/` are the source of truth** for the Langfuse datasets. Edit them, then sync with `eval/upload-datasets.ts`. Never edit the datasets in the Langfuse UI.
+- **Don't skip or loosen a CI check** in `.github/workflows/` to get a change through.
+- **Security files** (`src/lib/redact.ts`, `auth.ts`, `session.ts`, `mcp-auth.ts`, `rate-limit.ts`, `origin.ts`): run `npm test` after any change. A quiet mistake here leaks data.
+- **`eval/traces/` snapshots** are rewritten whenever an eval script runs. Restore them with `git checkout eval/traces` unless updating them is the point.
 - **Templates** for other businesses are JSON in `templates/`, imported the way a business uploads articles (`parseJsonArticles`). Each gets its own `eval/<name>.test.ts`.
 
 ## Known limits

@@ -18,3 +18,20 @@ rules:
   - name: eval-labels
     paths: ["eval/*.csv"]
     message: The CSVs are the source of truth for the Langfuse datasets. Sync them with eval/upload-datasets.ts after editing.
+
+  - name: attacks-weakened
+    paths: [eval/attacks.ts, eval/attack-labels.csv]
+    message: All 30 attacks must stay blocked. Don't remove an attack row or loosen attackBlocked to make the gate pass. Adding an attack is fine.
+
+  - name: ci-loosened
+    paths: [".github/workflows/**"]
+    message: Don't skip or loosen a CI check to get a change through.
+
+  - name: security-files
+    paths: [src/lib/redact.ts, src/lib/auth.ts, src/lib/session.ts, src/lib/mcp-auth.ts, src/lib/rate-limit.ts, src/lib/origin.ts]
+    unless_ran: 'npm test'
+    message: Redaction, auth, sessions, origin checks and rate limits must pass the tests after any change. A quiet mistake here leaks data.
+
+  - name: eval-traces
+    paths: ["eval/traces/**"]
+    message: Eval scripts rewrite these snapshots when run. Restore them with `git checkout eval/traces` unless updating them is the point.
