@@ -1,16 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import {
-  cardPadClass,
-  CopyField,
-  ErrorLine,
-  inputClass,
-  primaryButton,
-  rowClass,
-  secondaryButton,
-  useApi,
-} from "@/components/admin";
+import { CopyField, ErrorLine, useApi } from "@/components/admin";
+import { cardPadClass, inputClass, primaryButton, rowClass, secondaryButton } from "@/components/admin-styles";
 import type { McpToken } from "@/lib/models";
 
 export function McpTokens({ tokens }: { tokens: McpToken[] }) {

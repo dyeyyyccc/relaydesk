@@ -1,16 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import {
-  cardPadClass,
-  ErrorLine,
-  inputClass,
-  labelClass,
-  primaryButton,
-  rowClass,
-  secondaryButton,
-  useApi,
-} from "@/components/admin";
+import { ErrorLine, useApi } from "@/components/admin";
+import { cardPadClass, inputClass, labelClass, primaryButton, rowClass, secondaryButton } from "@/components/admin-styles";
 import { IconSearch } from "@/components/ui";
 import type { Article } from "@/lib/articles";
 
@@ -30,7 +22,7 @@ export function ArticleList({ articles }: { articles: Article[] }) {
   for (const article of shown) groups.set(article.category, [...(groups.get(article.category) ?? []), article]);
   return (
     <>
-      <label className="flex items-center gap-2 border-b border-line px-5 py-3 text-muted">
+      <label className="flex items-center gap-2 px-5 py-3 text-muted">
         <IconSearch className="h-3.5 w-3.5 shrink-0" />
         <span className="sr-only">Search articles</span>
         <input
@@ -42,14 +34,14 @@ export function ArticleList({ articles }: { articles: Article[] }) {
         />
       </label>
       {shown.length === 0 ? (
-        <p className={`${cardPadClass} text-muted`}>No articles match &ldquo;{query}&rdquo;.</p>
+        <p className={`${cardPadClass} border-t border-line text-muted`}>No articles match &ldquo;{query}&rdquo;.</p>
       ) : null}
       {[...groups.entries()].map(([category, list]) => (
-        <div key={category}>
+        <div key={category} className="border-t border-line">
           <p className="border-b border-line bg-paper px-5 pb-1.5 pt-3.5 text-xs font-medium text-muted">
             {category} · {list.length}
           </p>
-          <ul className="divide-y divide-line border-b border-line last:border-b-0">
+          <ul className="divide-y divide-line">
             {list.map((article) => (
               <li key={article.slug} className={editing === article.slug ? cardPadClass : rowClass}>
                 {editing === article.slug ? (

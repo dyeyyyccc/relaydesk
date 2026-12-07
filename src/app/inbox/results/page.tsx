@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { cardPadClass, PageHeader, pageClass, rowClass, secondaryButton, Section } from "@/components/admin";
+import { PageHeader, Section } from "@/components/admin";
+import { cardPadClass, pageClass, rowClass, secondaryButton } from "@/components/admin-styles";
 import { currentStaff } from "@/lib/auth";
 import { chatResults, getBusiness } from "@/lib/db";
 import { gapGroups } from "@/lib/gap-report";
@@ -26,9 +27,7 @@ export default async function ResultsPage() {
         eyebrow={`${business.name} · Results`}
         title="Results"
         intro={`What the chat did for ${business.name} in the last ${DAYS} days.`}
-      >
-        <span className="rounded-lg border border-line bg-card px-3 py-2 text-sm font-medium">Last {DAYS} days</span>
-      </PageHeader>
+      />
 
       <div className="mb-10 overflow-hidden rounded-xl border border-line bg-card">
         <dl className="grid divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">

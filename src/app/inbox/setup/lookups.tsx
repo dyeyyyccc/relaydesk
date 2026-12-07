@@ -1,24 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import {
-  cardPadClass,
-  ErrorLine,
-  inputClass,
-  labelClass,
-  primaryButton,
-  rowClass,
-  secondaryButton,
-  useApi,
-} from "@/components/admin";
+import { ErrorLine, useApi } from "@/components/admin";
+import { cardPadClass, inputClass, labelClass, primaryButton, rowClass, secondaryButton } from "@/components/admin-styles";
 import type { Lookup } from "@/lib/lookups";
 
 const EMPTY: Lookup = { name: "", when: "", asks: "", url: "", reply: "" };
 
 const FIELDS: { key: keyof Lookup; label: string; placeholder: string }[] = [
   { key: "name", label: "Name", placeholder: "Order status" },
-  { key: "when", label: "When to use it", placeholder: "The customer asks where their order is." },
   { key: "asks", label: "What the customer gives", placeholder: "order number" },
+  { key: "when", label: "When to use it", placeholder: "The customer asks where their order is." },
   { key: "url", label: "Address to read, with {value} for what they give", placeholder: "https://yourshop.com/api/orders/{value}" },
   { key: "reply", label: "Reply, with {field} for each value the address returns", placeholder: "Order {value} is {status}. It should arrive {eta}." },
 ];

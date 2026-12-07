@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ErrorLine, inputClass, primaryButton } from "@/components/admin";
+import { ErrorLine } from "@/components/admin";
+import { inputClass, primaryButton } from "@/components/admin-styles";
 
 type Turn = { role: "visitor" | "assistant"; body: string; sources?: string[]; escalated?: boolean };
 

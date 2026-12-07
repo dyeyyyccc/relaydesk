@@ -1,16 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import {
-  CopyField,
-  ErrorLine,
-  inputClass,
-  labelClass,
-  primaryButton,
-  rowClass,
-  secondaryButton,
-  useApi,
-} from "@/components/admin";
+import { CopyField, ErrorLine, useApi } from "@/components/admin";
+import { inputClass, labelClass, primaryButton, rowClass, secondaryButton } from "@/components/admin-styles";
 import type { Invite, Staff } from "@/lib/models";
 
 const joined = new Intl.DateTimeFormat("en", { month: "short", day: "numeric" });

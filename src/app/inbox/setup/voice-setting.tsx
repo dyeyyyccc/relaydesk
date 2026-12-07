@@ -1,6 +1,7 @@
 "use client";
 
-import { badgeClass, ErrorLine, primaryButton, secondaryButton, useApi } from "@/components/admin";
+import { ErrorLine, useApi } from "@/components/admin";
+import { badgeClass, primaryButton, secondaryButton } from "@/components/admin-styles";
 import type { VoiceStatus } from "@/lib/server-voice";
 
 function minutes(seconds: number): string {

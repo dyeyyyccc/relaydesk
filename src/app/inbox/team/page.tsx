@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { PageHeader, pageClass, Section } from "@/components/admin";
+import { PageHeader, Section } from "@/components/admin";
+import { pageClass } from "@/components/admin-styles";
 import { currentStaff } from "@/lib/auth";
 import { getBusiness, listPendingInvites, listStaff } from "@/lib/db";
 import { InviteForm, PendingInvites, StaffList } from "./team-forms";

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { badgeClass, CopyField, PageHeader, pageClass, secondaryButton, Section } from "@/components/admin";
+import { CopyField, PageHeader, Section } from "@/components/admin";
+import { badgeClass, pageClass, secondaryButton } from "@/components/admin-styles";
 import { IconChevron } from "@/components/ui";
 import { currentStaff } from "@/lib/auth";
 import { helpCenterPath } from "@/lib/business";

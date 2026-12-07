@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { PageHeader, pageClass, primaryButton, secondaryButton, Section } from "@/components/admin";
+import { PageHeader, Section } from "@/components/admin";
+import { pageClass, primaryButton, secondaryButton } from "@/components/admin-styles";
 import { currentStaff } from "@/lib/auth";
 import { getBusiness, listArticles } from "@/lib/db";
 import { ArticleEditor, ArticleList, ImportArticles } from "./article-forms";
