@@ -2,15 +2,20 @@ import { redirect } from "next/navigation";
 import { PageHeader, Section } from "@/components/admin";
 import { pageClass, primaryButton, secondaryButton } from "@/components/admin-styles";
 import { currentStaff } from "@/lib/auth";
-import { getBusiness, listArticles } from "@/lib/db";
+import { articleCitations, getBusiness, listArticles } from "@/lib/db";
 import { ArticleEditor, ArticleList, ImportArticles } from "./article-forms";
+
+/** The window for each article's answer count, the same as the Results page's. */
+const DAYS = 30;
 
 export default async function ArticlesPage() {
   const staff = await currentStaff();
   if (!staff) redirect("/login");
   const business = await getBusiness(staff.business_id);
   if (!business) redirect("/login");
-  const articles = await listArticles(business.id);
+  const since = new Date(Date.now() - DAYS * 86_400_000).toISOString();
+  const [articles, citations] = await Promise.all([listArticles(business.id), articleCitations(business.id, since)]);
+  const uses = Object.fromEntries(citations.map((c) => [c.title, c.uses]));
 
   return (
     <main className={pageClass}>
@@ -29,9 +34,9 @@ export default async function ArticlesPage() {
       <Section
         flush
         title={`${articles.length} ${articles.length === 1 ? "article" : "articles"}`}
-        description="Grouped by category, the way they appear in your public help center."
+        description={`Grouped by category, the way they appear in your public help center. Next to each, how many chat answers used it in the last ${DAYS} days.`}
       >
-        <ArticleList articles={articles} />
+        <ArticleList articles={articles} uses={uses} />
       </Section>
       <Section
         id="new-article"
