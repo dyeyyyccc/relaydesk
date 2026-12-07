@@ -1,5 +1,7 @@
-import { after, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { z } from "zod";
+import { emitTicketEvent } from "@/inngest/emit";
+import { customerWrote, ticketOpened } from "@/inngest/events";
 import { chatRateLimited, Email, readBody } from "@/lib/api";
 import {
   addMessage,
@@ -14,6 +16,7 @@ import { loadLiveHelpCenter, type HelpCenter } from "@/lib/business";
 import { runCopilot } from "@/lib/copilot";
 import { PENDING_TICKET_EMAIL } from "@/lib/escalate";
 import { answerQuestion } from "@/lib/graph";
+import { lookupAnswer } from "@/lib/lookups";
 import { slugForTitle } from "@/lib/help-center";
 import { notifyNewTicket } from "@/lib/notify";
 import { publicOrigin } from "@/lib/origin";
@@ -40,8 +43,8 @@ function ticketEmail(bodyEmail: string | undefined, visitorEmail: string | null)
   return PENDING_TICKET_EMAIL;
 }
 
-function serializeMessages(center: HelpCenter, conversationId: string) {
-  return listMessages(conversationId).map((m) => ({
+async function serializeMessages(center: HelpCenter, conversationId: string) {
+  return (await listMessages(conversationId)).map((m) => ({
     id: m.id,
     role: m.role,
     body: m.body,
@@ -63,19 +66,19 @@ function unknownBusiness(business: string | undefined) {
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
   const business = params.get("business")?.trim();
-  const center = business ? loadLiveHelpCenter(business) : undefined;
+  const center = business ? await loadLiveHelpCenter(business) : undefined;
   if (!center) return unknownBusiness(business);
   const conversationId = params.get("conversationId")?.trim();
   if (!conversationId) {
     return NextResponse.json({ error: "conversationId required" }, { status: 400 });
   }
-  if (!getConversation(center.businessId, conversationId)) {
+  if (!await getConversation(center.businessId, conversationId)) {
     return NextResponse.json({ error: "conversation not found" }, { status: 404 });
   }
   return NextResponse.json({
     conversationId,
-    ticketId: getTicketByConversation(conversationId)?.id ?? null,
-    messages: serializeMessages(center, conversationId),
+    ticketId: (await getTicketByConversation(conversationId))?.id ?? null,
+    messages: await serializeMessages(center, conversationId),
   });
 }
 
@@ -86,56 +89,69 @@ export async function POST(request: Request) {
   const read = await readBody(request, ChatMessage);
   if ("error" in read) return read.error;
   const body = read.data;
-  const center = body.business ? loadLiveHelpCenter(body.business) : undefined;
+  const center = body.business ? await loadLiveHelpCenter(body.business) : undefined;
   if (!center) return unknownBusiness(body.business);
   const businessId = center.businessId;
   const text = body.message;
 
   let conversationId = body.conversationId;
-  if (!conversationId || !getConversation(businessId, conversationId)) {
-    conversationId = createConversation(businessId, body.email).id;
+  if (!conversationId || !await getConversation(businessId, conversationId)) {
+    conversationId = (await createConversation(businessId, body.email)).id;
   }
 
-  const history = listMessages(conversationId).map(({ role, body: messageBody }) => ({
+  const history = (await listMessages(conversationId)).map(({ role, body: messageBody }) => ({
     role,
     body: messageBody,
   }));
-  addMessage(conversationId, "visitor", text);
+  await addMessage(conversationId, "visitor", text);
   // The customer wrote again, so their ticket goes back to open and to the top of the inbox. Before the
   // model runs, so a staff reply or close made while it thinks isn't overwritten afterwards.
-  const existing = getTicketByConversation(conversationId);
-  if (existing) updateTicket(businessId, existing.id, { status: "open" });
-  const rag = await answerQuestion(text, {
-    history,
-    sessionId: conversationId,
-    helpCenter: center,
-    channel: parseChannel(body.channel),
-  });
-  const conversation = getConversation(businessId, conversationId);
-  let ticket = getTicketByConversation(conversationId);
+  const existing = await getTicketByConversation(conversationId);
+  if (existing) {
+    await updateTicket(businessId, existing.id, { status: "open" });
+    // It needs a reply again, which starts the reminder clock unless one is already running.
+    emitTicketEvent(async () =>
+      customerWrote.create({ businessId, ticketId: existing.id, origin: await publicOrigin() }),
+    );
+  }
+  // A lookup the business connected answers first; anything else goes through the help center.
+  const rag =
+    (await lookupAnswer(center, text, history)) ??
+    (await answerQuestion(text, {
+      history,
+      sessionId: conversationId,
+      helpCenter: center,
+      channel: parseChannel(body.channel),
+    }));
+  const conversation = await getConversation(businessId, conversationId);
+  let ticket = await getTicketByConversation(conversationId);
   let reply = rag.answer;
   if (rag.escalated) {
     if (!ticket) {
-      const created = createTicket(
+      const created = await createTicket(
         conversationId,
         ticketEmail(body.email, conversation?.visitor_email ?? null),
       );
       ticket = created;
-      // Draft after the response is sent, so the visitor never waits on it.
-      after(async () => {
-        const origin = await publicOrigin();
-        // Side by side: a slow or failing email must not hold up or skip the draft.
-        await Promise.allSettled([
-          notifyNewTicket({ businessId, businessName: center.name, ticket: created, origin }),
-          runCopilot(businessId, created.id, "ticket_created"),
-        ]);
-      });
+      // After the response is sent, so the visitor never waits on it. With Inngest the email and the
+      // draft retry, and the reminder clock starts (src/inngest/functions.ts).
+      emitTicketEvent(
+        async () => ticketOpened.create({ businessId, ticketId: created.id, origin: await publicOrigin() }),
+        async () => {
+          const origin = await publicOrigin();
+          // Side by side: a slow or failing email must not hold up or skip the draft.
+          await Promise.allSettled([
+            notifyNewTicket({ businessId, businessName: center.name, ticket: created, origin }),
+            runCopilot(businessId, created.id, "ticket_created"),
+          ]);
+        },
+      );
     }
     if (ticket) {
       reply = `${rag.answer}\n\nTicket ${ticket.id} is in the staff inbox.`;
     }
   }
-  addMessage(
+  await addMessage(
     conversationId,
     "assistant",
     reply,
@@ -150,6 +166,6 @@ export async function POST(request: Request) {
     usedLlm: rag.usedLlm,
     escalated: rag.escalated,
     ticketId: ticket?.id ?? null,
-    messages: serializeMessages(center, conversationId),
+    messages: await serializeMessages(center, conversationId),
   });
 }

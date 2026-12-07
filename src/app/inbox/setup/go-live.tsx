@@ -1,21 +1,27 @@
 "use client";
 
-import { ErrorLine, primaryButton, secondaryButton, useApi } from "@/components/admin";
+import { ErrorLine, useApi } from "@/components/admin";
+import { badgeClass, primaryButton, secondaryButton } from "@/components/admin-styles";
 
-export function GoLive({ live, canGoLive }: { live: boolean; canGoLive: boolean }) {
+export function GoLive({
+  live,
+  canGoLive,
+  address,
+}: {
+  live: boolean;
+  canGoLive: boolean;
+  /** Where the help center is public, shown beside the badge once live. */
+  address?: React.ReactNode;
+}) {
   const { call, pending, error } = useApi();
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-3">
-        <span
-          className={
-            live
-              ? "rounded-full bg-forest/10 px-2.5 py-1 text-xs font-medium text-forest"
-              : "rounded-full bg-line px-2.5 py-1 text-xs font-medium text-muted"
-          }
-        >
-          {live ? "Live" : "Not live"}
-        </span>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
+          <span className={badgeClass(live)}>{live ? "Live" : "Not live"}</span>
+          {live && address ? <span className="min-w-0 truncate">{address}</span> : null}
+          {!live && !canGoLive ? <span className="text-xs text-muted">Add an article first.</span> : null}
+        </div>
         <button
           type="button"
           disabled={pending || (!live && !canGoLive)}
@@ -24,7 +30,6 @@ export function GoLive({ live, canGoLive }: { live: boolean; canGoLive: boolean 
         >
           {live ? "Hide from the public" : "Go live"}
         </button>
-        {!live && !canGoLive ? <span className="text-xs text-muted">Add an article first.</span> : null}
       </div>
       <ErrorLine error={error} />
     </div>

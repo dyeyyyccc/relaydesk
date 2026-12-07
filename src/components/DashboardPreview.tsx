@@ -36,7 +36,7 @@ export function DashboardPreview() {
         <div className="grid gap-3 p-4 sm:grid-cols-3">
           <article className="rounded-lg border border-line bg-paper p-4 sm:col-span-2">
             <p className="text-xs text-muted">Daily active users</p>
-            <p className="mt-1 font-serif text-3xl tracking-tight">12,840</p>
+            <p className="mt-1 font-display text-3xl tracking-tight">12,840</p>
             <p className="mt-1 text-xs text-forest-2">↑ 8.4% vs prior period</p>
             <svg viewBox="0 0 320 88" className="mt-4 h-20 w-full" aria-hidden>
               <polyline
@@ -56,7 +56,7 @@ export function DashboardPreview() {
           </article>
           <article className="rounded-lg border border-line bg-paper p-4">
             <p className="text-xs text-muted">New users</p>
-            <p className="mt-1 font-serif text-3xl tracking-tight">4,390</p>
+            <p className="mt-1 font-display text-3xl tracking-tight">4,390</p>
             <p className="mt-1 text-xs text-forest-2">↑ 12%</p>
             <div className="mt-6 space-y-2">
               {[

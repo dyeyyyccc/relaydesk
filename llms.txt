@@ -1,0 +1,51 @@
+# Relaydesk
+
+> Relaydesk is a support widget for a business's website. It answers visitor questions from the business's help center and cites the article. When no article answers the question, it says so and opens a ticket in a staff inbox, where a co-pilot triages the ticket and drafts a reply that a person sends. It is a Next.js 16 app on Node.js 22 with Postgres (Neon) or embedded PGlite. Every feature works without a model API key (answers then quote the articles); `ANTHROPIC_API_KEY` adds model answers (Claude Haiku 5.5 by default). Optional services: Resend (email), ElevenLabs (voice), Inngest (retries, reminders), Langfuse (traces). Staff can work the inbox from MCP clients at `/api/mcp`; no tool sends to the customer.
+
+Full documentation in one file: https://raw.githubusercontent.com/dyeyyyccc/relaydesk/main/README.md
+
+## Getting started
+
+- [Introduction](https://github.com/dyeyyyccc/relaydesk/blob/main/README.md#getting-started): What Relaydesk does, eval results, and a command cheat sheet
+- [Install](https://github.com/dyeyyyccc/relaydesk/blob/main/README.md#install): Clone and `npm install`
+- [Run](https://github.com/dyeyyyccc/relaydesk/blob/main/README.md#run): Start the dev server on port 3000 and the demo pages
+- [Quickstart](https://github.com/dyeyyyccc/relaydesk/blob/main/README.md#quickstart): Two `/api/chat` calls with real output: an answer and a ticket
+
+## How-to guides
+
+- [Run in Docker](https://github.com/dyeyyyccc/relaydesk/blob/main/README.md#run-in-docker): Production build with Docker Compose
+- [Ask by voice](https://github.com/dyeyyyccc/relaydesk/blob/main/README.md#ask-by-voice): Browser speech in the widget
+- [Email](https://github.com/dyeyyyccc/relaydesk/blob/main/README.md#email-when-a-ticket-opens-and-when-staff-reply): Ticket and reply emails through Resend
+- [ElevenLabs](https://github.com/dyeyyyccc/relaydesk/blob/main/README.md#elevenlabs-per-business): Per-business ElevenLabs voice with a monthly cap
+- [MCP](https://github.com/dyeyyyccc/relaydesk/blob/main/README.md#work-the-inbox-from-claude-mcp): Work the inbox from Claude or another MCP client
+- [More than one business](https://github.com/dyeyyyccc/relaydesk/blob/main/README.md#more-than-one-business): Self-serve sign-up and `scripts/add-business.ts`
+- [Accounting template](https://github.com/dyeyyyccc/relaydesk/blob/main/README.md#accounting-firms-in-the-philippines): Starter help center for a Philippine accounting firm
+- [Lookups](https://github.com/dyeyyyccc/relaydesk/blob/main/README.md#lookups-answers-from-the-businesss-own-system): Read-only answers from the business's own API
+- [Traces](https://github.com/dyeyyyccc/relaydesk/blob/main/README.md#send-traces-to-langfuse): Send OpenTelemetry spans to Langfuse
+- [Runbook](https://github.com/dyeyyyccc/relaydesk/blob/main/RUNBOOK.md): Health checks, incidents, rollback, hosting, Inngest, restore
+
+## Explanation
+
+- [How it works](https://github.com/dyeyyyccc/relaydesk/blob/main/README.md#how-it-works): The retrieve, generate, rewrite loop and escalation
+- [Inbox co-pilot](https://github.com/dyeyyyccc/relaydesk/blob/main/README.md#inbox-co-pilot): Triage, sales intent, and draft replies
+- [How I know it works](https://github.com/dyeyyyccc/relaydesk/blob/main/README.md#how-i-know-it-works): The eval gate on every pull request
+- [Limits](https://github.com/dyeyyyccc/relaydesk/blob/main/README.md#limits): What is not proven and known gaps
+- [Evals](https://github.com/dyeyyyccc/relaydesk/blob/main/eval/README.md): Datasets, experiments, and past results
+- [Escalation eval](https://github.com/dyeyyyccc/relaydesk/blob/main/eval/escalation.md): When to open a ticket, precision and recall
+- [Sample traces](https://github.com/dyeyyyccc/relaydesk/blob/main/eval/traces/README.md): Sample spans for the keyless and rewrite paths
+
+## Reference
+
+- [Environment variables](https://github.com/dyeyyyccc/relaydesk/blob/main/README.md#environment-variables): Every variable, its default, and its effect
+- [npm scripts](https://github.com/dyeyyyccc/relaydesk/blob/main/README.md#npm-scripts): dev, build, start, lint, test, test:e2e, bench
+- [Commands](https://github.com/dyeyyyccc/relaydesk/blob/main/README.md#commands): Scripts and eval commands
+- [Pages](https://github.com/dyeyyyccc/relaydesk/blob/main/README.md#pages): Public and staff pages
+- [API routes](https://github.com/dyeyyyccc/relaydesk/blob/main/README.md#api-routes): HTTP routes and methods
+- [MCP tools](https://github.com/dyeyyyccc/relaydesk/blob/main/README.md#mcp-tools): Tools at `/api/mcp`
+- [Limits and defaults](https://github.com/dyeyyyccc/relaydesk/blob/main/README.md#limits-and-defaults): Rate limits, caps, and timeouts
+- [.env.example](https://github.com/dyeyyyccc/relaydesk/blob/main/.env.example): Commented settings file
+
+## Optional
+
+- [AGENTS.md](https://github.com/dyeyyyccc/relaydesk/blob/main/AGENTS.md): Rules for changing retrieval, escalation, evals, and templates
+- [Tests and evals](https://github.com/dyeyyyccc/relaydesk/blob/main/README.md#tests-and-evals): How CI tests the app

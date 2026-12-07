@@ -1,14 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #f3eee4;
-  --ink: #1c1915;
-  --muted: #6b6459;
-  --forest: #1b3d31;
-  --forest-2: #2d5a48;
-  --copper: #b4532a;
-  --line: #ddd4c4;
-  --card: #fbf8f2;
+  --paper: #f5f1ec;
+  --ink: #111111;
+  --muted: #626260;
+  --forest: #15281f;
+  --forest-2: #1b3d31;
+  --copper: #b0461a;
+  --line: #d3cec6;
+  --card: #ffffff;
+  /* The dark bands (landing hero and proof, inbox rail) and what sits on them. */
+  --deep: #15281f;
+  --on-deep-muted: #a3aea7;
+  --copper-on-deep: #eaa27a;
+  --line-on-deep: #2d4238;
+  /* Tints: sunken areas, a row that needs a person, a row the bot handled. */
+  --panel: #ebe7e1;
+  --copper-soft: #fbe9df;
+  --forest-soft: #ebe7e1;
   --admin: #121613;
   --admin-panel: #1a1f1c;
   --admin-line: #2c342f;
@@ -23,14 +32,27 @@
   --color-copper: var(--copper);
   --color-line: var(--line);
   --color-card: var(--card);
-  --font-sans: var(--font-outfit);
-  --font-serif: var(--font-newsreader);
+  --color-deep: var(--deep);
+  --color-on-deep-muted: var(--on-deep-muted);
+  --color-copper-on-deep: var(--copper-on-deep);
+  --color-line-on-deep: var(--line-on-deep);
+  --color-panel: var(--panel);
+  --color-copper-soft: var(--copper-soft);
+  --color-forest-soft: var(--forest-soft);
+  --font-sans: var(--font-geist);
 }
 
-/* Forest-tinted shadows (one light source, from above) and motion. */
+/* Headings: the body sans at medium weight, pulled tight. */
+@utility font-display {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+/* Neutral shadows (one light source, from above) and motion. */
 @theme {
-  --shadow-float: 0 24px 48px -16px rgb(27 61 49 / 0.28), 0 6px 16px -6px rgb(27 61 49 / 0.14);
-  --shadow-lift: 0 10px 24px -12px rgb(27 61 49 / 0.35);
+  --shadow-float: 0 24px 48px -20px rgb(17 17 17 / 0.22), 0 6px 16px -8px rgb(17 17 17 / 0.1);
+  --shadow-lift: 0 10px 24px -14px rgb(17 17 17 / 0.3);
   --animate-typing: typing 1.2s ease-in-out infinite;
   --animate-rise: rise 180ms ease-out;
 }
@@ -65,14 +87,16 @@ body {
   color: var(--ink);
 }
 
+/* text-wrap-style, not the text-wrap shorthand: the shorthand also resets
+   text-wrap-mode, which silently undoes `truncate` and `whitespace-nowrap`. */
 h1,
 h2,
 h3 {
-  text-wrap: balance;
+  text-wrap-style: balance;
 }
 
 p {
-  text-wrap: pretty;
+  text-wrap-style: pretty;
 }
 
 /* Keyboard focus everywhere; inputs keep their own ring. */
@@ -102,5 +126,5 @@ input {
 }
 
 ::selection {
-  background: #cfe0d4;
+  background: #e0dad0;
 }

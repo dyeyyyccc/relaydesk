@@ -1,14 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import {
-  CopyField,
-  ErrorLine,
-  inputClass,
-  primaryButton,
-  secondaryButton,
-  useApi,
-} from "@/components/admin";
+import { CopyField, ErrorLine, useApi } from "@/components/admin";
+import { cardPadClass, inputClass, primaryButton, rowClass, secondaryButton } from "@/components/admin-styles";
 import type { McpToken } from "@/lib/models";
 
 export function McpTokens({ tokens }: { tokens: McpToken[] }) {
@@ -27,38 +21,13 @@ export function McpTokens({ tokens }: { tokens: McpToken[] }) {
 
   return (
     <div>
-      <form onSubmit={create} className="flex gap-2">
-        <input
-          required
-          aria-label="Token name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Claude on my laptop"
-          className={inputClass}
-        />
-        <button type="submit" disabled={pending} className={`${primaryButton} shrink-0`}>
-          Create token
-        </button>
-      </form>
-      <ErrorLine error={error} />
-      {created ? (
-        <div className="mt-4 space-y-2 rounded-xl bg-forest/5 p-4">
-          <p className="text-sm">Copy it now; it&apos;s shown only once. For Claude Code, run:</p>
-          <CopyField
-            label="Claude Code command"
-            value={`claude mcp add --transport http relaydesk ${created.url} --header "Authorization: Bearer ${created.token}"`}
-          />
-          <p className="text-xs text-muted">Other clients: URL {created.url}, header Authorization: Bearer &lt;token&gt;.</p>
-          <CopyField label="MCP token" value={created.token} />
-        </div>
-      ) : null}
       {tokens.length > 0 ? (
-        <ul className="mt-4 divide-y divide-line overflow-hidden rounded-xl border border-line bg-card">
+        <ul className="divide-y divide-line border-b border-line">
           {tokens.map((token) => (
-            <li key={token.id} className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
-              <div>
-                <p>{token.name}</p>
-                <p className="text-xs text-muted">
+            <li key={token.id} className={rowClass}>
+              <div className="min-w-0 flex-1">
+                <p className="font-medium">{token.name}</p>
+                <p className="mt-0.5 text-xs text-muted">
                   {token.last_used_at
                     ? `Last used ${new Date(token.last_used_at).toLocaleString()}`
                     : "Not used yet"}
@@ -68,7 +37,7 @@ export function McpTokens({ tokens }: { tokens: McpToken[] }) {
                 type="button"
                 disabled={pending}
                 aria-label={`Revoke ${token.name}`}
-                className={secondaryButton}
+                className={`${secondaryButton} shrink-0`}
                 onClick={() => void call(`/api/mcp-tokens/${token.id}`, "DELETE")}
               >
                 Revoke
@@ -77,6 +46,33 @@ export function McpTokens({ tokens }: { tokens: McpToken[] }) {
           ))}
         </ul>
       ) : null}
+      <div className={cardPadClass}>
+        <form onSubmit={create} className="flex gap-2">
+          <input
+            required
+            aria-label="Token name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Claude on my laptop"
+            className={inputClass}
+          />
+          <button type="submit" disabled={pending} className={`${primaryButton} shrink-0`}>
+            Create token
+          </button>
+        </form>
+        <ErrorLine error={error} />
+        {created ? (
+          <div className="mt-4 space-y-2 rounded-lg bg-forest-soft p-4">
+            <p className="text-sm">Copy it now; it&apos;s shown only once. For Claude Code, run:</p>
+            <CopyField
+              label="Claude Code command"
+              value={`claude mcp add --transport http relaydesk ${created.url} --header "Authorization: Bearer ${created.token}"`}
+            />
+            <p className="text-xs text-muted">Other clients: URL {created.url}, header Authorization: Bearer &lt;token&gt;.</p>
+            <CopyField label="MCP token" value={created.token} />
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }
