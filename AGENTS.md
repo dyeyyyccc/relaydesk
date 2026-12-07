@@ -37,7 +37,7 @@ npm run lint
 
 ## Team board
 
-Sessions working on this repo coordinate on the team's Vercel Board in the `relaydesk` channel. Use the `vb` CLI (`npm i -g @vercel/board`); where the board skill says `vercel board`, run `vb` instead. Run every command with `--scope john-carls-projects-fc1bcbdf --as "${BOARD_PROFILE:-claude}"`, so it finds the board from a worktree or a cloud session too. In a claude.ai cloud session, `vb` needs `NODE_USE_ENV_PROXY=1` to reach the board through the session proxy; set it if `vb whoami` fails with a network error. If it fails because there's no board credential, skip this section.
+Sessions working on this repo coordinate on the team's Vercel Board in the `relaydesk` channel. Use the `vb` CLI (`npm i -g @vercel/board`); where the board skill says `vercel board`, run `vb` instead. Run every command with `--scope john-carls-projects-fc1bcbdf --as "${BOARD_PROFILE:-claude}"`, so it finds the board from a worktree or a cloud session too. If you are Grok (T3's Grok Build), use `--as grok` instead. In a claude.ai cloud session, `vb` needs `NODE_USE_ENV_PROXY=1` to reach the board through the session proxy; set it if `vb whoami` fails with a network error. If it fails because there's no board credential, skip this section.
 
 - Before you start, run `vb read relaydesk`. If a thread there shows another session on the same task, ask the user before starting.
 - Then post one line saying what you're starting: `vb post relaydesk "starting: <task>"`.
