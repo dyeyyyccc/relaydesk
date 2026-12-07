@@ -29,7 +29,7 @@ export default async function HostedHelpLayout({
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-30 border-b border-line/80 bg-paper/90 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-line/80 bg-card/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
           <Link href={base} className="inline-flex items-center gap-2 text-sm font-medium tracking-tight">
             <span className="inline-block h-2.5 w-2.5 rounded-full bg-forest" />
