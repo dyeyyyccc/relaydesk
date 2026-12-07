@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ErrorLine, inputClass, primaryButton } from "@/components/admin";
+import { ErrorLine } from "@/components/admin";
+import { inputClass, primaryButton } from "@/components/admin-styles";
 
 type Turn = { role: "visitor" | "assistant"; body: string; sources?: string[]; escalated?: boolean };
 
@@ -50,8 +51,8 @@ export function PreviewChat({ businessName, disabled }: { businessName: string; 
   }
 
   return (
-    <div role="region" aria-label="Chat preview" className="overflow-hidden rounded-xl border border-line bg-card">
-      <div className="max-h-96 space-y-3 overflow-y-auto px-4 py-4">
+    <div role="region" aria-label="Chat preview">
+      <div className="max-h-96 min-h-28 space-y-3.5 overflow-y-auto px-5 py-5">
         {turns.length === 0 ? (
           <p className="text-sm text-muted">
             {disabled ? "Add an article first, then ask about it here." : `Ask ${businessName} something.`}
@@ -59,13 +60,13 @@ export function PreviewChat({ businessName, disabled }: { businessName: string; 
         ) : null}
         {turns.map((turn, i) =>
           turn.role === "visitor" ? (
-            <p key={i} className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-forest px-3.5 py-2 text-sm text-paper">
+            <p key={i} className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md border border-line bg-card px-4 py-2.5 text-sm leading-6">
               {turn.body}
             </p>
           ) : (
             <div key={i} className="max-w-[85%]">
-              <p className="whitespace-pre-wrap rounded-2xl rounded-tl-md bg-paper px-3.5 py-2 text-sm leading-6">{turn.body}</p>
-              <p className="mt-1 text-[11px] text-muted">
+              <p className="whitespace-pre-wrap rounded-2xl rounded-tl-md bg-panel px-4 py-2.5 text-sm leading-6">{turn.body}</p>
+              <p className="mt-1.5 px-1 text-xs text-muted">
                 {turn.escalated
                   ? "On your site this would open a ticket in your inbox."
                   : turn.sources?.length
@@ -77,7 +78,7 @@ export function PreviewChat({ businessName, disabled }: { businessName: string; 
         )}
         {pending ? <p role="status" className="text-xs text-muted">Looking through your articles…</p> : null}
       </div>
-      <form onSubmit={send} className="flex gap-2 border-t border-line p-3">
+      <form onSubmit={send} className="flex gap-2 border-t border-line bg-paper p-4">
         <input
           aria-label="Preview message"
           value={input}
@@ -90,7 +91,7 @@ export function PreviewChat({ businessName, disabled }: { businessName: string; 
           Ask
         </button>
       </form>
-      <div className="px-3 pb-2">
+      <div className="px-4 pb-3 empty:hidden">
         <ErrorLine error={error} />
       </div>
     </div>

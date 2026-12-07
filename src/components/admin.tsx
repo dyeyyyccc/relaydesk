@@ -2,39 +2,79 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { inputClass, secondaryButton } from "./admin-styles";
 
-/** Shared pieces for the inbox's Setup, Articles, and Team pages. */
+/** Shared pieces for the inbox's Setup, Articles, Results, and Team pages. */
 
-export function Section({
+export function PageHeader({
+  eyebrow,
   title,
-  description,
+  intro,
   children,
 }: {
+  eyebrow: string;
   title: string;
-  description?: React.ReactNode;
-  children: React.ReactNode;
+  intro?: React.ReactNode;
+  /** Actions on the right, such as a button to the help center. */
+  children?: React.ReactNode;
 }) {
   return (
-    <section aria-label={title} className="border-t border-line py-10 first:border-t-0 first:pt-0">
-      <h2 className="font-display text-2xl tracking-tight">{title}</h2>
-      {description ? <p className="mt-1.5 max-w-xl text-sm leading-[1.6] text-muted">{description}</p> : null}
-      <div className="mt-4">{children}</div>
-    </section>
+    <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 pb-8">
+      <div className="max-w-xl">
+        <p className="text-xs font-medium text-muted">{eyebrow}</p>
+        <h1 className="mt-2 font-display text-[2.75rem] leading-[1.05]">{title}</h1>
+        {intro ? <p className="mt-2.5 text-base leading-[1.55] text-muted">{intro}</p> : null}
+      </div>
+      {children ? <div className="flex shrink-0 flex-wrap items-center gap-2">{children}</div> : null}
+    </header>
   );
 }
 
-export const inputClass =
-  "w-full rounded-[10px] border border-line bg-paper px-3.5 py-2.5 text-sm outline-none ring-forest/30 focus:ring-2";
-export const primaryButton =
-  "rounded-lg bg-forest px-4 py-2.5 text-sm font-medium leading-none text-paper transition hover:bg-forest-2 active:scale-[0.98] disabled:opacity-50";
-export const secondaryButton =
-  "rounded-lg px-4 py-2.5 text-sm font-medium leading-none shadow-[inset_0_0_0_1px_var(--line)] transition hover:bg-card active:scale-[0.98] disabled:opacity-50";
+/**
+ * A settings block: title and description on the left, the controls in one card on the right.
+ * `flush` drops the card's padding for a body that is a list of rows (`rowClass`).
+ */
+export function Section({
+  id,
+  title,
+  description,
+  flush = false,
+  children,
+}: {
+  id?: string;
+  title: string;
+  description?: React.ReactNode;
+  flush?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <section
+      id={id}
+      aria-label={title}
+      className="grid scroll-mt-6 gap-4 border-t border-line py-7 lg:grid-cols-[17.5rem_minmax(0,1fr)] lg:gap-10"
+    >
+      <div>
+        <h2 className="font-display text-base">{title}</h2>
+        {description ? <p className="mt-1.5 text-sm leading-[1.55] text-muted">{description}</p> : null}
+      </div>
+      <div className={`min-w-0 self-start rounded-xl border border-line bg-card text-sm ${flush ? "overflow-hidden" : "p-5"}`}>
+        {children}
+      </div>
+    </section>
+  );
+}
 
 export function CopyField({ label, value }: { label: string; value: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="flex items-stretch gap-2">
-      <input readOnly aria-label={label} value={value} className={`${inputClass} font-mono text-xs`} onFocus={(e) => e.target.select()} />
+      <input
+        readOnly
+        aria-label={label}
+        value={value}
+        className={`${inputClass} bg-paper font-mono text-xs`}
+        onFocus={(e) => e.target.select()}
+      />
       <button
         type="button"
         className={`${secondaryButton} shrink-0`}
