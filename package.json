@@ -51,5 +51,11 @@
     "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "zod": "$zod",
+    "gcp-metadata": {
+      "gaxios": "^7.3.1"
+    }
   }
 }
