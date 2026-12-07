@@ -155,6 +155,26 @@ describe("chatResults", () => {
     const later = new Date(Date.now() + 60_000).toISOString();
     assert.deepEqual(await db.chatResults("results-shop", later), { chats: 0, ticketed: 0, cited: [], missed: [] });
   });
+
+  it("counts every cited article, past the five the results page shows", async () => {
+    await db.createBusiness({ id: "citations-shop", name: "Citations Shop" });
+    await db.createBusiness({ id: "citations-other", name: "Citations Other" });
+    const before = new Date(Date.now() - 1000).toISOString();
+    const chat = await db.createConversation("citations-shop");
+    const titles = ["A", "B", "C", "D", "E", "F"];
+    await db.addMessage(chat.id, "visitor", "Tell me everything.");
+    await db.addMessage(chat.id, "assistant", "All of it.", titles);
+    await db.addMessage(chat.id, "assistant", "F again.", ["F"]);
+    // Another business's answer citing the same title does not count.
+    const other = await db.createConversation("citations-other");
+    await db.addMessage(other.id, "assistant", "Theirs.", ["A"]);
+
+    assert.deepEqual(await db.articleCitations("citations-shop", before), [
+      { title: "F", uses: 2 },
+      ...titles.slice(0, 5).map((title) => ({ title, uses: 1 })),
+    ]);
+    assert.equal((await db.chatResults("citations-shop", before)).cited.length, 5);
+  });
 });
 
 describe("staff logins and sessions", () => {

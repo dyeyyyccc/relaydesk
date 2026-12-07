@@ -6,7 +6,8 @@ import { cardPadClass, inputClass, labelClass, primaryButton, rowClass, secondar
 import { IconSearch } from "@/components/ui";
 import type { Article } from "@/lib/articles";
 
-export function ArticleList({ articles }: { articles: Article[] }) {
+/** `uses` counts the chat answers that cited each article lately, keyed by title. */
+export function ArticleList({ articles, uses }: { articles: Article[]; uses: Record<string, number> }) {
   const [editing, setEditing] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const { call, pending, error } = useApi();
@@ -51,7 +52,10 @@ export function ArticleList({ articles }: { articles: Article[] }) {
                     <div className="min-w-0 flex-1">
                       <p className="font-medium">{article.title}</p>
                       <p className="mt-0.5 truncate text-xs text-muted">{article.summary}</p>
+                      {/* On a phone the count sits under the summary; there's no room beside the buttons. */}
+                      <AnswerCount n={uses[article.title] ?? 0} className="mt-1 block sm:hidden" />
                     </div>
+                    <AnswerCount n={uses[article.title] ?? 0} className="hidden shrink-0 sm:block" />
                     <div className="flex shrink-0 gap-2">
                       <button type="button" className={secondaryButton} onClick={() => setEditing(article.slug)}>
                         Edit
@@ -77,6 +81,14 @@ export function ArticleList({ articles }: { articles: Article[] }) {
         <ErrorLine error={error} />
       </div>
     </>
+  );
+}
+
+function AnswerCount({ n, className }: { n: number; className: string }) {
+  return (
+    <span className={`${className} text-xs tabular-nums text-muted`}>
+      {n === 0 ? "No answers" : `${n} ${n === 1 ? "answer" : "answers"}`}
+    </span>
   );
 }
 

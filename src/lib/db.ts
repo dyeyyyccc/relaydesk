@@ -560,6 +560,22 @@ export type ChatResults = {
   missed: string[];
 };
 
+/**
+ * How many chat answers cited each article since an ISO time, most used first.
+ * Keyed by the title cited (messages store titles), so an article renamed since keeps its old count under its old title.
+ */
+export function articleCitations(businessId: string, since: string): Promise<{ title: string; uses: number }[]> {
+  return all<{ title: string; uses: number }>(
+    `SELECT title, COUNT(*)::int AS uses
+     FROM messages m
+     JOIN conversations c ON c.id = m.conversation_id
+     CROSS JOIN LATERAL jsonb_array_elements_text(m.citations::jsonb) AS title
+     WHERE c.business_id = ? AND m.created_at >= ? AND m.role = 'assistant' AND m.citations IS NOT NULL
+     GROUP BY title ORDER BY uses DESC, title`,
+    businessId, since,
+  );
+}
+
 /** One business's chats since an ISO time, for its results page. */
 export async function chatResults(businessId: string, since: string): Promise<ChatResults> {
   const counts = await get<{ chats: number; ticketed: number }>(
@@ -570,15 +586,7 @@ export async function chatResults(businessId: string, since: string): Promise<Ch
        AND EXISTS (SELECT 1 FROM messages m WHERE m.conversation_id = c.id AND m.role = 'visitor')`,
     businessId, since,
   );
-  const cited = await all<{ title: string; uses: number }>(
-    `SELECT title, COUNT(*)::int AS uses
-     FROM messages m
-     JOIN conversations c ON c.id = m.conversation_id
-     CROSS JOIN LATERAL jsonb_array_elements_text(m.citations::jsonb) AS title
-     WHERE c.business_id = ? AND m.created_at >= ? AND m.role = 'assistant' AND m.citations IS NOT NULL
-     GROUP BY title ORDER BY uses DESC, title LIMIT 5`,
-    businessId, since,
-  );
+  const cited = (await articleCitations(businessId, since)).slice(0, 5);
   const missed = await all<{ preview: string }>(
     "SELECT preview FROM tickets WHERE business_id = ? AND created_at >= ? ORDER BY created_at",
     businessId, since,
