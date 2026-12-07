@@ -139,7 +139,7 @@ docker compose up --build
 
 The app listens on `127.0.0.1:3000` (set `RELAYDESK_PORT` to change the host port). `GET /api/health` returns `{"ok":true}` when the server answers and the database reads.
 
-Set `DATABASE_URL` to a Postgres (Neon) connection string. Without it, data goes to PGlite in the `relaydesk-data` volume. Tickets survive a restart, but nothing backs them up.
+Set `DATABASE_URL` to a Postgres (Neon) connection string. Without it, data goes to PGlite in the `relaydesk-data` volume. Tickets survive a restart, but nothing backs them up. With Postgres, `--profile backup` adds a daily `pg_dump` to a bucket ([RUNBOOK.md → Backups](RUNBOOK.md#backups)).
 
 To put it online from your own computer with a Cloudflare Tunnel, or on a server, see [RUNBOOK.md → Hosting](RUNBOOK.md#hosting).
 
@@ -290,7 +290,7 @@ Without Langfuse, spans go to `eval/traces/live.jsonl`. Set `RELAYDESK_TRACE_FIL
 - [health checks](RUNBOOK.md#health-check)
 - [incidents](RUNBOOK.md#incidents): bad answers, model outages, the co-pilot, database loss, staff login
 - [rollback](RUNBOOK.md#rollback)
-- [hosting](RUNBOOK.md#hosting), [ticket follow-ups with Inngest](RUNBOOK.md#ticket-follow-ups-inngest), [database restore](RUNBOOK.md#restore), and [the move from SQLite](RUNBOOK.md#moving-from-sqlite)
+- [hosting](RUNBOOK.md#hosting), [ticket follow-ups with Inngest](RUNBOOK.md#ticket-follow-ups-inngest), [backups](RUNBOOK.md#backups), [database restore](RUNBOOK.md#restore), and [the move from SQLite](RUNBOOK.md#moving-from-sqlite)
 
 ## Explanation
 
@@ -439,6 +439,23 @@ The app reads these from `.env.local` (`npm run dev`) or `.env.docker` (`docker 
 | `RELAYDESK_PORT` | `3000` | Host port for the app on `127.0.0.1`. |
 | `TUNNEL_TOKEN` | unset | Cloudflare Tunnel token, read by `cloudflared` (`--profile tunnel`). |
 
+**Backups (`--profile backup`)**
+
+Read by the `backup` service only. See [RUNBOOK.md → Backups](RUNBOOK.md#backups).
+
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `RELAYDESK_BACKUP_DATABASE_URL` | `DATABASE_URL` | Database to dump. Use Neon's direct (unpooled) connection string. |
+| `RELAYDESK_BACKUP_INTERVAL_HOURS` | `24` | Hours between backups. One runs when the service starts. |
+| `RELAYDESK_BACKUP_KEEP` | `14` | Dumps kept in the `relaydesk-backups` volume. |
+| `RELAYDESK_BACKUP_S3_BUCKET` | unset | Copies each dump to this S3-compatible bucket. Unset: the volume only. |
+| `RELAYDESK_BACKUP_S3_PREFIX` | `relaydesk` | Key prefix in the bucket. |
+| `RELAYDESK_BACKUP_S3_ENDPOINT` | AWS | Endpoint for R2, B2 or another S3-compatible store. |
+| `AWS_ACCESS_KEY_ID` | unset | Bucket key. It needs to write objects only. |
+| `AWS_SECRET_ACCESS_KEY` | unset | See `AWS_ACCESS_KEY_ID`. |
+| `AWS_DEFAULT_REGION` | unset | Bucket region; `auto` for R2. |
+| `RELAYDESK_BACKUP_PING_URL` | unset | Pinged after each good backup and at `<url>/fail` after a failed one (healthchecks.io style). |
+
 **Scripts, tests and evals only**
 
 | Variable | Default | Effect |
@@ -551,6 +568,7 @@ The code is in `src/app/api/`. The widget routes (`/api/chat`, `/api/voice` GET,
 | `.env.docker` | Settings for `docker compose`. Git-ignored. |
 | `data/pglite` | PGlite data without Docker (`RELAYDESK_DB_PATH`). Git-ignored. |
 | `/data/pglite` in volume `relaydesk-data` | PGlite data in Docker |
+| `/backups` in volume `relaydesk-backups` | Daily dumps and `last.json` (`--profile backup`) |
 | `eval/traces/live.jsonl` | Local spans (`RELAYDESK_TRACE_FILE`). Git-ignored. |
 | `templates/*.json` | Starter help centers |
 | `eval/*.csv` | Labeled eval data, the source of truth for the Langfuse datasets |

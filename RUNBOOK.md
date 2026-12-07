@@ -8,7 +8,7 @@ What to check and do when something is wrong, and how to host it. Production is 
 | --- | --- | --- |
 | App | Next.js 16 in Docker, service `relaydesk` | `docker compose up -d --build`; `/api/health` is its health check |
 | Data | Postgres at `DATABASE_URL` (Neon in production). Without it, PGlite (embedded Postgres) in `/data/pglite` in the `relaydesk-data` volume, or `data/pglite` without Docker | `DATABASE_URL`, `RELAYDESK_DB_PATH` |
-| Backups | Neon keeps every change for the plan's restore window; see [Restore](#restore) | Neon console |
+| Backups | Neon keeps every change for the plan's restore window, and the `backup` service takes a daily `pg_dump` to a bucket; see [Backups](#backups) and [Restore](#restore) | Neon console; bucket; `docker compose exec backup cat /backups/last.json` |
 | Secrets | `.env.docker` on the host, never in git or the image | Copy `.env.example` |
 | Traces | `eval/traces/live.jsonl`, one OpenTelemetry span per line | `RELAYDESK_TRACE_FILE` (a path, or `0` for none) |
 | Model | Optional. Without a key everything still works without a model. | `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_MODEL` (default `gpt-4o-mini`) |
@@ -92,8 +92,15 @@ Order: **stop the damage first, then find the cause.** Write down times as you g
 ### Database down or data lost
 
 - **Check:** `/api/health` fails when the database can't be reached. Neon's status page and the project's console show compute and connection errors.
-- **Restore:** see [Restore](#restore).
+- **Restore:** see [Restore](#restore). Neon's history first; the daily dumps if that doesn't reach back far enough or the Neon project itself is gone.
 - **Schema changes are additive.** New tables and columns are created when the app opens the database, and older code ignores them. So a code rollback never needs a database rollback. One exception in behavior, not schema: code from before businesses ignores `business_id` and shows every business's tickets in one inbox. Don't roll back past that change once a real business is on the database.
+
+### Backups failing
+
+- **Check:** `docker compose exec backup cat /backups/last.json`. `ok` false comes with the `error` pg_dump or the upload gave; `docker compose logs --tail 50 backup` has the rest. With a ping URL set, the alert says the same thing first.
+- **Database unreachable or auth failed:** the backup URL must be Neon's **direct** connection string (no `-pooler` in the host), and the role must be able to read every table.
+- **Upload failed:** the dump is still on the `relaydesk-backups` volume, so nothing is lost yet. Check the bucket name, endpoint and key; R2 needs `AWS_DEFAULT_REGION=auto`. Then `docker compose exec backup backup.sh once` to try again now.
+- **`server version mismatch`:** the image's `pg_dump` is 18 and reads Postgres 14–18. A newer Neon Postgres needs the `FROM` line in `backup/Dockerfile` bumped.
 
 ### Staff login problems or a leaked password
 
@@ -114,8 +121,9 @@ Order: **stop the damage first, then find the cause.** Write down times as you g
   1. Keep a backup: `git branch backup/main-<reason> <old-sha>`.
   2. Push with the exact old tip as the lease: `git push --force-with-lease=main:<old-sha> origin main`.
   3. Check `git rev-parse main^{tree}` matches the backup's tree when only messages changed.
-- **Deployed code:** on the host, `git checkout <good-sha> && docker compose up -d --build`. The database needs nothing, because schema changes are additive (see above).
-  Rolling back past the move to Postgres sends the app back to the old SQLite file, without anything written since. Revert forward instead.
+- **Deployed code (Dokploy):** Dokploy deploys whatever is on `main`, so the normal rollback is the code revert above: merging the revert deploys it. Watch the deployment in the app's **Deployments** tab, then run the [health check](#health-check).
+- **When it can't wait for CI:** on the VPS, `docker compose ls` shows the app's compose directory. There, `git checkout <good-sha> && docker compose up -d --build`. The next deploy from `main` replaces it, so land the revert on `main` too. Without Dokploy it's the same command in your checkout.
+- **The database needs nothing** for a code rollback, because schema changes are additive (see above). Rolling back past the move to Postgres sends the app back to the old SQLite file, without anything written since. Revert forward instead.
 - **Data:** [Restore](#restore).
 
 ## Hosting
@@ -169,7 +177,7 @@ Dokploy runs this `docker-compose.yml` from `main` and gets the certificate itse
 6. **Domains tab:** the hostname, path `/`, service `relaydesk`, container port `3000`, HTTPS on with Let's Encrypt. Then **Deploy**.
 7. **Check:** `curl -s https://relaydesk.dyeyc.dev/api/health` returns `{"ok":true}`. Then run the [health check](#health-check) with that address as `HOST`.
 
-Set `DATABASE_URL` in the Environment tab so data lives in Neon. Without it, data stays in PGlite in the `relaydesk-data` volume, which survives redeploys but has no backups. Once the dashboard has its own domain, close its raw port: `docker service update --publish-rm "published=3000,target=3000,mode=host" dokploy`.
+Set `DATABASE_URL` in the Environment tab so data lives in Neon. Without it, data stays in PGlite in the `relaydesk-data` volume, which survives redeploys but has no backups. Then turn on [Backups](#backups). Once the dashboard has its own domain, close its raw port: `docker service update --publish-rm "published=3000,target=3000,mode=host" dokploy`.
 
 ### Ticket follow-ups (Inngest)
 
@@ -188,15 +196,60 @@ Self-hosted next to the app:
 
 Inngest Cloud works too: set both keys from its dashboard, leave out `INNGEST_BASE_URL` and the profile, and sync `https://<your domain>/api/inngest` under **Apps**.
 
+### Backups
+
+Two layers, for two different failures:
+
+- **Neon's history** undoes a bad change from the last few hours or days: restore to a point in time. It is only as long as the plan's restore window, and it lives in the same Neon project it protects.
+- **The `backup` service** takes a `pg_dump` once a day and copies it to an S3-compatible bucket (Cloudflare R2, Backblaze B2, AWS S3) outside Neon. It covers a problem noticed after the window, and losing the Neon project or account.
+
+Each run checks the dump reads back with `pg_restore --list` before calling it good, keeps the newest `RELAYDESK_BACKUP_KEEP` (14) dumps on the `relaydesk-backups` volume, and writes the result to `/backups/last.json`. It needs Postgres: with PGlite there is nothing for `pg_dump` to read.
+
+1. **Bucket:** create a private bucket, e.g. `relaydesk-backups` in R2. Add a lifecycle rule that deletes objects after 30 days (or however far back you want to go).
+2. **Key:** an API token for that bucket only, allowed to write objects. It doesn't need to list or delete: the lifecycle rule expires old copies, so a leaked key can't wipe the backups.
+3. **Environment tab** (or `.env.docker`), from the Backups block in `.env.example`:
+   - `RELAYDESK_BACKUP_DATABASE_URL`: Neon's **direct** connection string (Connection details → turn off **Connection pooling**). `pg_dump` through the pooler can fail. Without it, `DATABASE_URL` is used.
+   - `RELAYDESK_BACKUP_S3_BUCKET`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`.
+   - For R2: `RELAYDESK_BACKUP_S3_ENDPOINT=https://<account id>.r2.cloudflarestorage.com` and `AWS_DEFAULT_REGION=auto`. For B2, its S3 endpoint. For AWS, leave the endpoint out and set the bucket's region.
+   - `RELAYDESK_BACKUP_PING_URL`: a [healthchecks.io](https://healthchecks.io) check with a 1-day period and a few hours' grace. It is pinged after each good backup and at `<url>/fail` after a failed one, so you hear about it when backups fail **or** stop.
+4. **Turn it on:** `COMPOSE_PROFILES=backup` in Dokploy (with Inngest: `COMPOSE_PROFILES=inngest,backup`), then deploy. Without Dokploy, `docker compose --profile backup up -d --build`.
+5. **Check:** `docker compose exec backup cat /backups/last.json` shows `"ok":true`, a `bytes` count and the `uploaded` key; the object is in the bucket; the ping check is green. Then do a [restore drill](#b-from-a-daily-dump).
+
+Take one now (before a risky migration, say): `docker compose exec backup backup.sh once`.
+
 ### Restore
 
-Neon keeps the history of every change for your plan's restore window. That history is the backup; there is no separate backup service.
+**Restore into a scratch database first, look, then into production.** Both ways below let you check before anything changes for customers.
+
+#### A. Neon point-in-time (within the restore window)
 
 1. In the Neon console, open the project and restore the production branch to a time just before the problem. Restoring to a new branch first lets you look before you switch.
 2. If you restored to a new branch, point `DATABASE_URL` at it and redeploy.
 3. Sign in and check the newest tickets are there.
 
-The restore window depends on the Neon plan. If it is shorter than you could go without noticing a problem, take your own copies too, e.g. a scheduled `pg_dump "$DATABASE_URL"` to a bucket.
+#### B. From a daily dump
+
+`scripts/restore.sh` loads a dump (a file on the volume or an `s3://` copy) with `pg_restore --clean --if-exists --single-transaction`, so a restore either lands whole or changes nothing. Then it prints row counts and the newest ticket and message times to compare.
+
+1. **Pick the dump:** `docker compose exec backup ls -l /backups` for the local ones; the bucket holds older ones.
+2. **Scratch database:** a new Neon branch or database (or any Postgres you can reach). Copy its connection string.
+3. **Restore into it:**
+   ```bash
+   docker compose run --rm backup restore.sh /backups/relaydesk-<time>.dump '<scratch url>'
+   docker compose run --rm backup restore.sh s3://<bucket>/relaydesk/relaydesk-<time>.dump '<scratch url>'
+   ```
+4. **Compare** the printed counts and newest times with what you expect. To look around in the app: point a local checkout at it, `DATABASE_URL='<scratch url>' npm run dev`, and sign in.
+5. **Into production,** when that's right: stop writes (`docker compose stop relaydesk`), then the same command with the production URL and `RESTORE_INTO_PRODUCTION=yes` (`docker compose run --rm -e RESTORE_INTO_PRODUCTION=yes backup restore.sh …`). Without that variable, `restore.sh` refuses any target that is the backup's own database, pooled or direct host alike. Start the app and run the [health check](#health-check).
+
+Anything written after the dump was taken is not in it, so when Neon's window (A) still reaches the time you need, use A.
+
+#### Drill log
+
+Restore a dump into scratch once a quarter and after changing anything in `backup/` or `scripts/backup.sh`, and add a line here.
+
+| Date | What | Result |
+| --- | --- | --- |
+| 2026-12-07 | Local test of the service (Postgres 18 containers, S3 emulator): backup → `s3://` copy → restore into scratch → app signed in against it | Counts matched (2 businesses, 3 tickets, 7 messages); restoring again over the same scratch DB worked. **Not yet done against production Neon and the real bucket.** |
 
 ### Moving from SQLite
 

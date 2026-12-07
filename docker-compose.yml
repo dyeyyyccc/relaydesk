@@ -3,6 +3,7 @@
 #
 #   docker compose up -d --build                      app on 127.0.0.1:3000
 #   docker compose --profile tunnel up -d --build     ...and a Cloudflare Tunnel for HTTPS on your domain
+#   docker compose --profile backup up -d --build     ...and a daily pg_dump to a bucket (RUNBOOK.md → Backups)
 #
 # Data goes to Postgres at DATABASE_URL (Neon in production). Without it, PGlite keeps it in the
 # relaydesk-data volume, which is fine on a laptop but has no backups.
@@ -73,6 +74,26 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # Optional: a pg_dump of DATABASE_URL every day, in the relaydesk-backups volume and an S3-compatible
+  # bucket, on top of Neon's own restore window. RUNBOOK.md → Backups. Needs DATABASE_URL and, for copies
+  # off this machine, RELAYDESK_BACKUP_S3_* and AWS_* in .env.docker. Then: docker compose --profile backup up -d
+  backup:
+    build:
+      context: .
+      dockerfile: backup/Dockerfile
+    image: relaydesk-backup:local
+    profiles: ["backup"]
+    env_file:
+      - path: .env
+        required: false
+      - path: .env.docker
+        required: false
+    volumes:
+      # Status in /backups/last.json; restore with `docker compose run --rm backup restore.sh ...`.
+      - relaydesk-backups:/backups
+    restart: unless-stopped
+
 volumes:
   relaydesk-data:
   inngest-data:
+  relaydesk-backups:
