@@ -2,7 +2,24 @@
 
 [![CodSpeed](https://img.shields.io/endpoint?url=https://codspeed.io/badge.json)](https://app.codspeed.io/dyeyyyccc/relaydesk?utm_source=badge)
 
-Relaydesk is a support widget that answers from a business's help center, cites the article, and opens a ticket for a person when the help center has no answer.
+Relaydesk is a support widget that answers customer questions from a business's own help center. It is for clinics, online shops, and service businesses that answer the same questions every day. The widget cites the article it used. When the help center has no answer, it opens a ticket for a person.
+
+![A visitor asks about SSO and gets a cited answer, asks about Salesforce and gets a ticket, then staff send the co-pilot's draft from the inbox](docs/demo.gif)
+
+| The widget answers and cites the article | The widget opens a ticket when it has no answer | Staff reply from the inbox |
+| --- | --- | --- |
+| ![The Nimbus demo site with the chat widget open: a visitor asks about SSO and gets an answer that cites a help article](docs/screenshots/widget-answer.png) | ![The widget says it has no answer and a ticket is in the staff inbox](docs/screenshots/widget-ticket.png) | ![The staff inbox: a ticket with a drafted reply, ready to edit and send](docs/screenshots/inbox-ticket.png) |
+
+**Try it locally.** You need Node.js 20.9 or newer. You need no API key.
+
+```bash
+git clone https://github.com/dyeyyyccc/relaydesk.git
+cd relaydesk
+npm install
+npm run dev
+```
+
+Open http://127.0.0.1:3000/demo and ask the widget a question. Open http://127.0.0.1:3000/inbox to see the staff side. Sign in as `staff@nimbus.demo` with `nimbus-demo`.
 
 For AI agents: [llms.txt](llms.txt) is an index of these docs.
 
@@ -17,8 +34,6 @@ For AI agents: [llms.txt](llms.txt) is an index of these docs.
 ## Getting started
 
 The widget answers from the help center and cites the article. When the help center has no answer, the widget says so and opens a ticket. In the staff inbox, a co-pilot triages the ticket and drafts a reply. A person sends the reply. Nimbus is the demo business: a made-up analytics company.
-
-![A visitor asks about SSO and gets a cited answer, asks about Salesforce and gets a ticket, then staff send the co-pilot's draft from the inbox](docs/demo.gif)
 
 | Eval | Result | Details |
 | --- | --- | --- |
