@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import type Anthropic from "@anthropic-ai/sdk";
 import type { ToolModel } from "./agent";
 import { answerFromLookup, fillTemplate, Lookup, Lookups } from "./lookups";
 import type { PublicReply } from "./web-import";
@@ -17,7 +18,7 @@ function modelCalling(name: string, args: unknown) {
   const model: ToolModel & { calls: number } = Object.assign(
     async () => {
       model.calls += 1;
-      return { message: { content: null, tool_calls: [{ id: "c1", type: "function" as const, function: { name, arguments: JSON.stringify(args) } }] } };
+      return { content: [{ type: "tool_use", id: "c1", name, input: args } as Anthropic.ToolUseBlock] };
     },
     { calls: 0 },
   );

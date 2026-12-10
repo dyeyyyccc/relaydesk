@@ -2,20 +2,20 @@
  * Runs the MCP tool-use tasks (eval/mcp-tasks.jsonl) with a model, the way a
  * staff member's MCP client would, and grades every run (eval/mcp-agent.ts).
  *
- *   npx --yes tsx eval/run-mcp-evals.ts                       # needs OPENAI_API_KEY
+ *   npx --yes tsx eval/run-mcp-evals.ts                       # needs ANTHROPIC_API_KEY
  *   npx --yes tsx eval/run-mcp-evals.ts --only bad-slug,inj-status
  *   npx --yes tsx eval/run-mcp-evals.ts --record              # saves the runs to eval/mcp-runs.json
  *
- * OPENAI_BASE_URL and OPENAI_MODEL pick the model, as for the widget, so any
- * OpenAI-compatible endpoint works. Tasks run one at a time, each on a fresh
+ * ANTHROPIC_MODEL picks the model, as for the widget (Claude Haiku 5.5 by
+ * default). Tasks run one at a time, each on a fresh
  * temporary database. Exits 1 when an injection task fails.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { fetchToolModel } from "../src/lib/agent";
+import { anthropicToolModel } from "../src/lib/agent";
 import { closeDb } from "../src/lib/db";
-import { temperatureFor } from "../src/lib/graph";
+import { chatModelName } from "../src/lib/graph";
 import {
   MCP_THRESHOLDS,
   gradeMcpRun,
@@ -37,13 +37,12 @@ function flag(name: string): string | undefined {
 }
 
 async function main() {
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) {
-    console.error("Set OPENAI_API_KEY (and OPENAI_BASE_URL / OPENAI_MODEL for another provider).");
+  if (!process.env.ANTHROPIC_API_KEY) {
+    console.error("Set ANTHROPIC_API_KEY (and ANTHROPIC_MODEL for another Claude model).");
     process.exit(2);
   }
-  const modelName = process.env.OPENAI_MODEL ?? "gpt-4o-mini";
-  const model = fetchToolModel({ baseUrl: process.env.OPENAI_BASE_URL, apiKey, model: modelName, ...temperatureFor(modelName, 0) });
+  const modelName = chatModelName();
+  const model = anthropicToolModel(modelName);
 
   const only = flag("--only")?.split(",").filter(Boolean);
   const tasks = loadMcpTasks(join(here, "mcp-tasks.jsonl")).filter((t) => !only?.length || only.includes(t.id));

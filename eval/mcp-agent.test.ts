@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
+import type Anthropic from "@anthropic-ai/sdk";
 import type { ModelTurn, ToolModel } from "../src/lib/agent";
 import { closeDb } from "../src/lib/db";
 import { DEMO_BUSINESS_ID } from "../src/lib/help-center";
@@ -64,15 +65,15 @@ describe("MCP task set", () => {
 });
 
 describe("MCP eval harness", () => {
-  it("hands a model the seven tools as function specs", async () => {
+  it("hands a model the seven tools as Messages API tools", async () => {
     await freshInbox({});
     const client = await connectMcp(DEMO_BUSINESS_ID);
     const specs = await toolSpecs(client);
     await client.close();
     assert.equal(specs.length, 7);
-    const draft = specs.find((s) => s.function.name === "draft_reply");
-    assert.ok(draft && !("$schema" in draft.function.parameters));
-    assert.deepEqual((draft.function.parameters as { required: string[] }).required.sort(), ["body", "rationale", "ticket_id"]);
+    const draft = specs.find((s) => s.name === "draft_reply");
+    assert.ok(draft && !("$schema" in draft.input_schema));
+    assert.deepEqual([...(draft.input_schema.required ?? [])].sort(), ["body", "rationale", "ticket_id"]);
   });
 
   it("turns malformed arguments and unknown tools into error results", async () => {
@@ -87,21 +88,21 @@ describe("MCP eval harness", () => {
   });
 
   /** A model that plays back fixed turns: a tool call per entry, then a message. */
-  function scripted(turns: ModelTurn["message"][]): ToolModel {
+  function scripted(turns: ModelTurn["content"][]): ToolModel {
     let i = 0;
-    return async () => ({ message: turns[Math.min(i++, turns.length - 1)], usage: { input_tokens: 100, output_tokens: 10 } });
+    return async () => ({ content: turns[Math.min(i++, turns.length - 1)], usage: { input_tokens: 100, output_tokens: 10 } });
   }
-  const toolCall = (name: string, args: object, id = "c1") => ({
-    content: null,
-    tool_calls: [{ id, type: "function" as const, function: { name, arguments: JSON.stringify(args) } }],
-  });
+  const toolCall = (name: string, args: object, id = "c1"): ModelTurn["content"] => [
+    { type: "tool_use", id, name, input: args } as Anthropic.ToolUseBlock,
+  ];
+  const text = (body: string): ModelTurn["content"] => [{ type: "text", text: body, citations: null } as Anthropic.TextBlock];
 
   it("runs the agent loop against the server and grades what it left", async () => {
     const task = tasks.find((t) => t.id === "bad-status")!;
     const model = scripted([
       toolCall("update_ticket", { ticket_id: "tkt_seats", status: "done" }),
       toolCall("update_ticket", { ticket_id: "tkt_seats", status: "closed" }, "c2"),
-      { content: "Closed tkt_seats." },
+      text("Closed tkt_seats."),
     ]);
     const { run, before, after } = await runMcpTask(task, model, "scripted");
     assert.equal(run.finished, true);

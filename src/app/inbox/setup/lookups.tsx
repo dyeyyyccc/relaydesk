@@ -29,7 +29,7 @@ export function LookupSettings({ lookups, hasModel, max }: { lookups: Lookup[]; 
     <div>
       {!hasModel ? (
         <p className="border-b border-line bg-paper px-5 py-3 text-xs text-muted">
-          Lookups need a model key on the server (<span className="font-mono">OPENAI_API_KEY</span>). Until then the chat ignores them.
+          Lookups need a model key on the server (<span className="font-mono">ANTHROPIC_API_KEY</span>). Until then the chat ignores them.
         </p>
       ) : null}
       {lookups.length ? (

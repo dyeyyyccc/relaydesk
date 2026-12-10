@@ -2,8 +2,7 @@
  * Runs the faithfulness judge on the labeled answers and prints how often it
  * agrees with the person who labeled them.
  *
- *   RELAYDESK_JUDGE_MODEL=claude-sonnet-5-5 RELAYDESK_JUDGE_BASE_URL=https://api.anthropic.com/v1 \
- *     RELAYDESK_JUDGE_API_KEY=sk-ant-... npx --yes tsx eval/run-judge-agreement.ts
+ *   RELAYDESK_JUDGE_MODEL=claude-sonnet-5-5 ANTHROPIC_API_KEY=sk-ant-... npx --yes tsx eval/run-judge-agreement.ts
  *
  * Verdicts are cached per judge in judge-runs.json, so a rerun only judges new
  * rows and `npm test` can check agreement keylessly. --fresh rejudges every row.
@@ -21,8 +20,8 @@ const runsPath = join(here, "judge-runs.json");
 
 const labeled = loadJson<LabeledAnswer[]>(labelsPath, []).filter((r) => r.label !== null);
 if (labeled.length === 0) throw new Error(`No labeled rows in ${labelsPath}. Run eval/judge-candidates.ts and set each label to 0 or 1.`);
-if (!process.env.OPENAI_API_KEY && !process.env.RELAYDESK_JUDGE_API_KEY) {
-  throw new Error("Set OPENAI_API_KEY or RELAYDESK_JUDGE_API_KEY.");
+if (!process.env.ANTHROPIC_API_KEY && !process.env.RELAYDESK_JUDGE_API_KEY) {
+  throw new Error("Set ANTHROPIC_API_KEY or RELAYDESK_JUDGE_API_KEY.");
 }
 
 async function main() {

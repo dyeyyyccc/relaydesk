@@ -1,9 +1,10 @@
+import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
-import { fetchToolModel, type AgentMessage, type ToolModel, type ToolSpec } from "./agent";
+import { anthropicToolModel, type ToolModel } from "./agent";
 import type { ConversationTurn } from "./conversation-context";
 import { getSetting } from "./db";
 import { isVisitorEscalation } from "./escalate";
-import { chatModelName, temperatureFor } from "./graph";
+import { chatModelName } from "./graph";
 import type { HelpCenter } from "./help-center";
 import type { RagResult } from "./rag";
 import { modelBudgetLeft, recordModelCall } from "./rate-limit";
@@ -89,30 +90,24 @@ ${list}
 If the customer's latest message asks for one of them, call look_up with its name and the reference copied exactly as the customer wrote it. Use an empty value when they haven't given the reference yet. If the assistant just asked for a reference and the latest message supplies it, call look_up. For anything else, call no_lookup. Never guess, complete, or invent a reference.`;
 }
 
-function routerTools(lookups: Lookup[]): ToolSpec[] {
+function routerTools(lookups: Lookup[]): Anthropic.Tool[] {
   return [
     {
-      type: "function",
-      function: {
-        name: "look_up",
-        description: "Look something up for the customer.",
-        parameters: {
-          type: "object",
-          properties: {
-            name: { type: "string", enum: lookups.map((l) => l.name) },
-            value: { type: "string", description: "The customer's reference, exactly as they wrote it, or empty." },
-          },
-          required: ["name", "value"],
+      name: "look_up",
+      description: "Look something up for the customer.",
+      input_schema: {
+        type: "object",
+        properties: {
+          name: { type: "string", enum: lookups.map((l) => l.name) },
+          value: { type: "string", description: "The customer's reference, exactly as they wrote it, or empty." },
         },
+        required: ["name", "value"],
       },
     },
     {
-      type: "function",
-      function: {
-        name: "no_lookup",
-        description: "The message doesn't ask for any of the lookups.",
-        parameters: { type: "object", properties: {} },
-      },
+      name: "no_lookup",
+      description: "The message doesn't ask for any of the lookups.",
+      input_schema: { type: "object", properties: {} },
     },
   ];
 }
@@ -138,27 +133,21 @@ export async function answerFromLookup(options: {
   // Someone asking for a person gets one, whatever else the message mentions.
   if (lookups.length === 0 || isVisitorEscalation(question)) return undefined;
 
-  const messages: AgentMessage[] = [
-    { role: "system", content: routerSystem(options.businessName, lookups) },
-    ...history.slice(-4).map(
-      (turn): AgentMessage =>
-        turn.role === "visitor" ? { role: "user", content: turn.body } : { role: "assistant", content: turn.body },
-    ),
-    { role: "user", content: question },
-  ];
+  const recent: Anthropic.MessageParam[] = history
+    .slice(-4)
+    .map((turn) => ({ role: turn.role === "visitor" ? "user" : "assistant", content: turn.body }));
+  // The Messages API wants the conversation to open with the user.
+  while (recent[0]?.role === "assistant") recent.shift();
+  const messages: Anthropic.MessageParam[] = [...recent, { role: "user", content: question }];
   let call;
   try {
-    call = (await options.model(messages, routerTools(lookups))).message.tool_calls?.[0];
+    const turn = await options.model(routerSystem(options.businessName, lookups), messages, routerTools(lookups));
+    call = turn.content.find((block): block is Anthropic.ToolUseBlock => block.type === "tool_use");
   } catch {
     return undefined;
   }
-  if (call?.function.name !== "look_up") return undefined;
-  let args;
-  try {
-    args = LookUpArgs.safeParse(JSON.parse(call.function.arguments));
-  } catch {
-    return undefined;
-  }
+  if (call?.name !== "look_up") return undefined;
+  const args = LookUpArgs.safeParse(call.input);
   const lookup = args.success ? lookups.find((l) => l.name === args.data.name) : undefined;
   if (!args.success || !lookup) return undefined;
 
@@ -195,25 +184,19 @@ export async function lookupAnswer(
   question: string,
   history: ConversationTurn[],
 ): Promise<RagResult | undefined> {
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey || !modelBudgetLeft()) return undefined;
+  if (!process.env.ANTHROPIC_API_KEY || !modelBudgetLeft()) return undefined;
   const lookups = await getLookups(center.businessId);
   if (lookups.length === 0) return undefined;
   return withSpan("support.lookup", { "business.id": center.businessId, question }, async (span) => {
-    const model = fetchToolModel({
-      baseUrl: process.env.OPENAI_BASE_URL,
-      apiKey,
-      model: chatModelName(),
-      ...temperatureFor(chatModelName(), 0),
-    });
+    const model = anthropicToolModel(chatModelName());
     const result = await answerFromLookup({
       lookups,
       businessName: center.name,
       question,
       history,
-      model: (messages, tools) => {
+      model: (system, messages, tools) => {
         recordModelCall();
-        return model(messages, tools);
+        return model(system, messages, tools);
       },
     });
     span.setAttribute("lookup.answered", Boolean(result));

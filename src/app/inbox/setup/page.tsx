@@ -149,7 +149,7 @@ export default async function SetupPage() {
       >
         <LookupSettings
           lookups={await getLookups(business.id)}
-          hasModel={Boolean(process.env.OPENAI_API_KEY)}
+          hasModel={Boolean(process.env.ANTHROPIC_API_KEY)}
           max={MAX_LOOKUPS}
         />
       </Section>

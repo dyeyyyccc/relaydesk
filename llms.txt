@@ -1,6 +1,6 @@
 # Relaydesk
 
-> Relaydesk is a support widget for a business's website. It answers visitor questions from the business's help center and cites the article. When no article answers the question, it says so and opens a ticket in a staff inbox, where a co-pilot triages the ticket and drafts a reply that a person sends. It is a Next.js 16 app on Node.js 22 with Postgres (Neon) or embedded PGlite. Every feature works without a model API key (answers then quote the articles); `OPENAI_API_KEY` adds model answers. Optional services: Resend (email), ElevenLabs (voice), Inngest (retries, reminders), Langfuse (traces). Staff can work the inbox from MCP clients at `/api/mcp`; no tool sends to the customer.
+> Relaydesk is a support widget for a business's website. It answers visitor questions from the business's help center and cites the article. When no article answers the question, it says so and opens a ticket in a staff inbox, where a co-pilot triages the ticket and drafts a reply that a person sends. It is a Next.js 16 app on Node.js 22 with Postgres (Neon) or embedded PGlite. Every feature works without a model API key (answers then quote the articles); `ANTHROPIC_API_KEY` adds model answers (Claude Haiku 5.5 by default). Optional services: Resend (email), ElevenLabs (voice), Inngest (retries, reminders), Langfuse (traces). Staff can work the inbox from MCP clients at `/api/mcp`; no tool sends to the customer.
 
 Full documentation in one file: https://raw.githubusercontent.com/dyeyyyccc/relaydesk/main/README.md
 

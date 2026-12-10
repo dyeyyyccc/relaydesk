@@ -61,7 +61,7 @@ npx tsx scripts/add-business.ts --id acme --name "Acme Coffee" --articles acme-a
 
 - Node.js 22 and npm. CI uses Node.js 22. The Docker image uses Node.js 24.
 - Optional: Docker with Compose, for the production build.
-- Optional: an OpenAI-compatible API key (`OPENAI_API_KEY`). Without it, every feature works. Answers then quote the help articles instead of a model reply. This README calls this mode **keyless**.
+- Optional: an Anthropic API key (`ANTHROPIC_API_KEY`). Without it, every feature works. Answers then quote the help articles instead of a model reply. This README calls this mode **keyless**.
 
 ### Install
 
@@ -76,7 +76,7 @@ npm install
 ### Run
 
 ```bash
-cp .env.example .env.local   # optional: add OPENAI_API_KEY for model answers
+cp .env.example .env.local   # optional: add ANTHROPIC_API_KEY for model answers
 npm run dev
 ```
 
@@ -286,7 +286,7 @@ The chat asks for the order number if the customer has not given it. It reads th
 - **Read-only.** A lookup is one `GET`. Nothing in the chat can change data in the business's system.
 - **The model picks, the template answers.** The model only chooses the lookup and copies the reference out of the customer's message. The reference must appear in what the customer typed, so the model cannot invent one. The JSON from the address goes into the owner's template, never into a model, so it cannot steer one.
 - **Public addresses only.** The same checks apply as for the web page import. The Nimbus demo login cannot add a lookup.
-- **Needs a model key.** Without `OPENAI_API_KEY`, the chat ignores lookups.
+- **Needs a model key.** Without `ANTHROPIC_API_KEY`, the chat ignores lookups.
 - **No customer login.** Anyone who has a reference can ask about it, like a public tracking page. Only connect data that is safe to show to whoever holds a reference. An API key for the business's system can go in the address. Relaydesk stores it as typed and shows it to that business's staff.
 
 ### Send traces to Langfuse
@@ -342,7 +342,7 @@ Every new ticket gets a co-pilot pass right after the chat reply is sent:
 
 The co-pilot never sends on its own. Only the staff reply path posts to the customer.
 
-Keyless, the draft is a holding reply ("I've passed this to the team…"), because every ticket exists after the help center already failed. With `OPENAI_API_KEY`, it drafts an answer from the cited articles. Refunds, discounts, cancellations, and legal questions always get a holding reply.
+Keyless, the draft is a holding reply ("I've passed this to the team…"), because every ticket exists after the help center already failed. With `ANTHROPIC_API_KEY`, it drafts an answer from the cited articles. Refunds, discounts, cancellations, and legal questions always get a holding reply.
 
 The **AI drafts on/off** switch in the inbox header turns the co-pilot off. A ticket gets at most 5 co-pilot runs in 24 hours. The ticket's sidebar logs every run.
 
@@ -388,11 +388,11 @@ The app reads these from `.env.local` (`npm run dev`) or `.env.docker` (`docker 
 
 | Variable | Default | Effect |
 | --- | --- | --- |
-| `OPENAI_API_KEY` | unset | Model answers, query rewrite, co-pilot answer drafts, the intent classifier, and lookups. Unset: keyless. |
-| `OPENAI_BASE_URL` | OpenAI | Base URL of an OpenAI-compatible API. |
-| `OPENAI_MODEL` | `gpt-4o-mini` | Model for answers, rewrite, and the co-pilot. |
+| `ANTHROPIC_API_KEY` | unset | Model answers, query rewrite, co-pilot answer drafts, the intent classifier, and lookups. Unset: keyless. |
+| `ANTHROPIC_BASE_URL` | Anthropic | Base URL of the Anthropic API, for a proxy or gateway. |
+| `ANTHROPIC_MODEL` | `claude-haiku-5-5` | Claude model for answers, rewrite, and the co-pilot. |
 | `RELAYDESK_MODEL_CALLS_PER_DAY` | `2000` | Model calls the whole server makes per UTC day. Over it, answers and drafts are keyless until midnight UTC. |
-| `RELAYDESK_STUB_LLM` | unset | `1` walks generate → rewrite with a stub model and no key. Ignored when `OPENAI_API_KEY` is set. |
+| `RELAYDESK_STUB_LLM` | unset | `1` walks generate → rewrite with a stub model and no key. Ignored when `ANTHROPIC_API_KEY` is set. |
 
 **Data and access**
 
@@ -477,8 +477,7 @@ Read by the `backup` service only. See [RUNBOOK.md → Backups](RUNBOOK.md#backu
 | --- | --- | --- |
 | `RELAYDESK_NEW_STAFF_PASSWORD` | random | Password for logins that `scripts/add-business.ts` creates. Unset: random, printed once. |
 | `RELAYDESK_JUDGE_MODEL` | unset | Pins the eval faithfulness judge to one model. Unset: the answer model judges itself. |
-| `RELAYDESK_JUDGE_BASE_URL` | unset | Base URL for the judge model. |
-| `RELAYDESK_JUDGE_API_KEY` | `OPENAI_API_KEY` | API key for the judge model. |
+| `RELAYDESK_JUDGE_API_KEY` | `ANTHROPIC_API_KEY` | API key for the judge model. |
 | `RELAYDESK_ANSWER_PATH` | `graph` | `agent` runs evals through the agent loop instead of the graph. Needs a model key. |
 | `E2E_PORT` | `3217` | Port for the Playwright test server. |
 | `RELAYDESK_E2E_DB` | new temp folder per run | PGlite folder for the Playwright test server. |
@@ -506,7 +505,7 @@ Read by the `backup` service only. See [RUNBOOK.md → Backups](RUNBOOK.md#backu
 | `npx --yes tsx eval/escalation.ts` | When to open a ticket: precision and recall |
 | `npx --yes tsx eval/conversations.ts` | Multi-turn follow-ups |
 | `npx --yes tsx eval/copilot.ts` | Co-pilot triage on replayed tickets |
-| `npx --yes tsx eval/run-mcp-evals.ts` | MCP tool-use evals on 19 staff requests (needs `OPENAI_API_KEY`) |
+| `npx --yes tsx eval/run-mcp-evals.ts` | MCP tool-use evals on 19 staff requests (needs `ANTHROPIC_API_KEY`) |
 | `npx --yes tsx eval/trace-conversation.ts` | Writes the sample traces in `eval/traces/` |
 
 ### Pages

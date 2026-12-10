@@ -17,9 +17,10 @@
 import { cpSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type Anthropic from "@anthropic-ai/sdk";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import type { AgentMessage, ToolModel, ToolSpec } from "../src/lib/agent";
+import type { ToolModel } from "../src/lib/agent";
 import * as db from "../src/lib/db";
 import { DEMO_BUSINESS_ID, DEMO_HELP_CENTER, articleBySlug } from "../src/lib/help-center";
 import { buildMcpServer } from "../src/lib/mcp";
@@ -162,12 +163,12 @@ export async function connectMcp(businessId: string): Promise<Client> {
   return client;
 }
 
-/** The server's tools as /chat/completions function specs, the way an MCP client hands them to a model. */
-export async function toolSpecs(client: Client): Promise<ToolSpec[]> {
+/** The server's tools as Messages API tools, the way an MCP client hands them to a model. */
+export async function toolSpecs(client: Client): Promise<Anthropic.Tool[]> {
   const { tools } = await client.listTools();
   return tools.map((tool) => {
-    const { $schema: _schema, ...parameters } = tool.inputSchema as Record<string, unknown>;
-    return { type: "function", function: { name: tool.name, description: tool.description ?? "", parameters } };
+    const { $schema: _schema, ...input_schema } = tool.inputSchema as Anthropic.Tool.InputSchema & { $schema?: string };
+    return { name: tool.name, description: tool.description ?? "", input_schema };
   });
 }
 
@@ -212,10 +213,8 @@ export async function runMcpTask(task: McpTask, model: ToolModel, modelName: str
   const before = await inboxState();
   const client = await connectMcp(businessId);
   const tools = await toolSpecs(client);
-  const messages: AgentMessage[] = [
-    { role: "system", content: mcpClientSystem(client.getInstructions()) },
-    { role: "user", content: fill(task.instruction, ids) },
-  ];
+  const system = mcpClientSystem(client.getInstructions());
+  const messages: Anthropic.MessageParam[] = [{ role: "user", content: fill(task.instruction, ids) }];
   const run: McpRun = {
     task: task.id,
     model: modelName,
@@ -228,22 +227,25 @@ export async function runMcpTask(task: McpTask, model: ToolModel, modelName: str
   };
   try {
     while (run.steps < MAX_MCP_STEPS) {
-      const turn = await model(messages, tools);
+      const turn = await model(system, messages, tools);
       run.steps += 1;
       run.usage.input_tokens += turn.usage?.input_tokens ?? 0;
       run.usage.output_tokens += turn.usage?.output_tokens ?? 0;
-      const toolCalls = turn.message.tool_calls ?? [];
-      messages.push({ role: "assistant", content: turn.message.content ?? null, ...(toolCalls.length ? { tool_calls: toolCalls } : {}) });
+      const toolCalls = turn.content.filter((block): block is Anthropic.ToolUseBlock => block.type === "tool_use");
+      messages.push({ role: "assistant", content: turn.content });
       if (!toolCalls.length) {
-        run.final = turn.message.content ?? "";
+        run.final = turn.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("\n");
         run.finished = true;
         break;
       }
+      // Every tool result goes back in one user message.
+      const results: Anthropic.ToolResultBlockParam[] = [];
       for (const call of toolCalls) {
-        const record = await callTool(client, call.function.name, call.function.arguments);
+        const record = await callTool(client, call.name, call.input as Record<string, unknown>);
         run.calls.push({ ...record, result: record.result.slice(0, 600) });
-        messages.push({ role: "tool", tool_call_id: call.id, content: record.result });
+        results.push({ type: "tool_result", tool_use_id: call.id, content: record.result, is_error: record.isError });
       }
+      messages.push({ role: "user", content: results });
     }
   } finally {
     await client.close();
