@@ -4,6 +4,23 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # @langfuse/otel 6.2.0 needs OpenTelemetry 2.x: api <1.10 (via sdk-trace-base 2.x) and
+    # exporters <0.300. Drop these once @langfuse/otel supports OpenTelemetry 3.
+    ignore:
+      - dependency-name: "@opentelemetry/api"
+        versions: [">=1.10.0"]
+      - dependency-name: "@opentelemetry/exporter-*"
+        versions: [">=0.300.0"]
+      - dependency-name: "@opentelemetry/otlp-*"
+        versions: [">=0.300.0"]
+      - dependency-name: "@opentelemetry/sdk-node"
+        versions: [">=0.300.0"]
+      - dependency-name: "@opentelemetry/core"
+        versions: [">=3.0.0"]
+      - dependency-name: "@opentelemetry/resources"
+        versions: [">=3.0.0"]
+      - dependency-name: "@opentelemetry/sdk-trace-*"
+        versions: [">=3.0.0"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
