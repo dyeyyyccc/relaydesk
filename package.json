@@ -46,7 +46,7 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "oxlint": "^1.91.0",
+    "oxlint": "^1.97.0",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5",
